@@ -1,0 +1,184 @@
+# Research protocol: sea ice and surface salinity in the Beaufort Gyre
+
+Status: pre-analysis protocol. No project results have been computed.
+Numbers quoted below are published results attributed to their authors,
+not outputs of this project.
+
+This document fixes the question, hypotheses, data, methods and
+interpretation rules **before** any data is analysed. Parameters that can
+only be set after inspecting data coverage are listed as *to be decided*
+together with the rule that will decide them. Any later change to this
+protocol is made in a separate commit that states the reason.
+
+## 1. Research question
+
+In the Beaufort Gyre region, how does sea surface salinity (SSS) vary with
+sea ice concentration (SIC) and seasonal ice retreat? Do these associations
+remain after controlling for seasonality, spatial coverage and observation
+quality?
+
+## 2. Hypotheses
+
+- **H1.** In some areas and months, SIC anomalies are associated with SSS
+  anomalies. The sign and strength of the association are open questions
+  to be tested, not assumed.
+- **H2.** The association changes with season, with position relative to
+  the ice edge and with the chosen time lag.
+- **H3.** Apparent associations may change after excluding ice-contaminated
+  pixels and months with poor coverage.
+- **H4 (optional).** A 3D salinity product allows computing freshwater
+  content (FWC) and a conceptual comparison with hydrographic literature,
+  without any guarantee of reproducing the same values.
+
+A positive, negative or non-significant association are all acceptable
+outcomes, provided the analysis is sound.
+
+## 3. SSS versus freshwater content
+
+- **SSS** is a property of the surface layer, usually expressed on the
+  practical salinity scale.
+- **FWC** is a volume (km³), obtained by integrating over depth and area
+  relative to a reference salinity.
+
+SSS values are never compared numerically with FWC values. FWC is computed
+only from full vertical profiles (H4), never from a single surface layer.
+
+## 4. Data sources
+
+All Copernicus datasets are identified by product ID, dataset ID and
+version, with their valid period stated explicitly. The identifiers below
+come from the research plan and are verified against the Copernicus Marine
+catalogue in branch `feature/salinity-catalog` before use.
+
+| Role | Product / dataset | Use |
+|---|---|---|
+| Main SSS | `MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013` / `cmems_obs-mob_glo_phy-sss_my_multi_P1M` | Monthly multi-year series |
+| SSS update | same product / `cmems_obs-mob_glo_phy-sss_nrt_multi_P1M` | Near-real-time months; overlap with the multi-year series is compared, not blindly merged |
+| Sea ice | `SEAICE_GLO_SEAICE_L4_REP_OBSERVATIONS_011_009` (OSI SAF northern hemisphere or AMSR family) | Daily SIC aggregated to monthly; used for masking and seasonal retreat |
+| 3D salinity (optional) | `ARCTIC_MULTIYEAR_PHY_002_003` / `cmems_mod_arc_phy_my_topaz4_P1M` | FWC extension, only if salinity on depth levels is confirmed |
+| External validation | WHOI Beaufort Gyre Observing System gridded FWC | Independent comparison; not Copernicus |
+
+Raw data and credentials are never committed. Only metadata,
+configuration and aggregated results are versioned.
+
+## 5. Study domain and periods
+
+- **Region:** Beaufort Gyre Region (BGR), approximately 70–81°N,
+  130–170°W, restricted to basins deeper than 300 m, following
+  Timmermans et al. (2025).
+- **Development subregion:** 72–78°N, 145–160°W, used only to build and
+  test the pipeline. Final maps and statistics use the documented BGR mask.
+- **Core surface analysis:** 2010–2024.
+- **2025–2026 update:** included only after checking continuity between
+  the multi-year and near-real-time series.
+- **FWC benchmark (optional):** 2003–2024, if compatible 3D data exist.
+- **Satellite era:** the multi-observation SSS series starts before the
+  satellite salinity missions (SMOS from 2009, SMAP from 2015). Analyses
+  are labelled by period so multi-observation and satellite-era results are
+  not mixed.
+
+## 6. Methods
+
+1. Store the region, seasons, variables, periods and validity rules in
+   YAML configuration files before analysis.
+2. Download SSS and SIC separately. For each product, record source,
+   resolution, coverage, units and stated uncertainty.
+3. Bring variables onto a common grid without presenting interpolation as
+   added resolution. Original data are kept.
+4. Build two cohorts:
+   - (a) valid open-water pixels for SSS;
+   - (b) the fixed BGR area for sea ice context.
+
+   The fraction of available SSS data is reported.
+5. Compute area-weighted regional means, monthly climatologies and
+   anomalies for SSS and SIC.
+6. Test Pearson and Spearman correlations and regressions with seasonal
+   and temporal terms. Lags of 0–3 months are explored only on predefined
+   windows.
+7. Assess robustness with bootstrap by year or block, control of temporal
+   autocorrelation, per-season analyses and sensitivity to ice-mask
+   thresholds.
+8. Optional FWC: integrate vertical profiles relative to
+   S<sub>ref</sub> = 34.8, checking reference depth, density, bathymetry
+   and units.
+
+## 7. Metrics
+
+- **SSS anomaly:** SSS′(t, m) = SSS(t, m) − climatology of month m.
+- **SIC anomaly:** SIC′(t, m) = SIC(t, m) − climatology of month m.
+- **Spatial means** are weighted by true cell area. The number of valid
+  cells is reported for every month.
+- **Seasonal retreat** may also be defined as the date SIC first drops
+  below an explicitly stated threshold.
+- **FWC per column (optional):**
+  FWC = ∫ (S<sub>ref</sub> − S(z)) / S<sub>ref</sub> dz, integrated down to
+  the depth where S(z) reaches S<sub>ref</sub>. Regional volume =
+  ∫ FWC(x, y) dA.
+
+## 8. Parameters fixed before interpretation
+
+These are set and committed before any association result is interpreted.
+
+| Parameter | Status | Decision rule |
+|---|---|---|
+| Climatology reference period | To be decided | Chosen after checking valid SSS coverage; candidate window 2011–2020 |
+| Ice threshold for SSS masking | To be decided | Fixed before association tests; results also reported for alternative thresholds |
+| Minimum valid coverage per month | To be decided | Fixed after coverage tables are produced, before association tests |
+| Seasons | To be decided | Defined in configuration before seasonal aggregation |
+| Lags | 0–3 months | Only on predefined windows |
+| Autocorrelation control | To be decided | Method chosen and documented before association tests |
+| S<sub>ref</sub> for FWC | 34.8 | Fixed, following the reference literature |
+
+## 9. Published benchmarks
+
+| Benchmark | Published result | Use in this project |
+|---|---|---|
+| Beaufort Gyre FWC, 2016 | 22,900 ± 1,700 km³ [1] | FWC benchmark only, never for SSS |
+| FWC change 2003–2016 | increase of about 5,000 km³ [1] | Direction check for the optional 3D series |
+| FWC, most recent 5 years of 2003–2024 | about 20,100 ± 3,000 km³ [1] | Do not assume FWC rises monotonically |
+| Polar satellite SSS | reduced radiometric sensitivity in cold water; contamination near ice and coast [2] | Quality control and masking are results in themselves |
+| Independent in situ data | WHOI/BGOS gridded FWC with errors from CTD/XCTD/UCTD profiles [3] | Secondary comparison if the 3D branch is implemented |
+
+## 10. Interpretation rules
+
+- FWC is compared with FWC only for the same region, depths,
+  S<sub>ref</sub> and seasonal window.
+- A different sign or relationship in SSS is not a physical "mismatch"
+  with FWC trends.
+- 2025–2026 values are not extrapolated from published articles.
+- Robust, adjusted results take priority over raw correlations.
+- Associations are not interpreted as causation. Conclusions discuss
+  alternative mechanisms: river input, advection, wind and circulation,
+  precipitation, freezing and melting.
+- Statistical comparisons never use cells without observations or
+  ice-contaminated pixels.
+
+## 11. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| SSS contamination near ice and coast | Exclude with thresholds and flags; report coverage |
+| Multi-observation SSS from 1993 is not satellite SSS from 1993 | Separate multi-observation analysis from the SMOS (2009+) and SMAP (2015+) periods |
+| Mistaking melt for a causal relationship | Regressions with seasonality and lags; discuss wind, rivers and advection |
+| FWC derived from a single level | Not allowed: without vertical profiles only SSS is delivered |
+| Different resolutions and incomplete sampling | Conservative interpolation where appropriate; area weighting; sensitivity to pixel selection |
+| NRT and multi-year series overlap in 2024 | Check revisions and differences on the overlap; treat as distinct series if needed |
+
+## References
+
+1. Timmermans et al. (2025). Introduction to the Special Collection on the
+   Arctic Ocean's Changing Beaufort Gyre. https://doi.org/10.1029/2025JC023013
+2. Comparison between SMOS and SMAP SSS and SASSIE in situ measurements
+   (2025). Journal of Atmospheric and Oceanic Technology.
+   https://journals.ametsoc.org/view/journals/atot/42/8/JTECH-D-24-0053.1.xml
+3. WHOI Beaufort Gyre Exploration Project, gridded freshwater content.
+   https://www2.whoi.edu/site/beaufortgyre/data/freshwater-content-gridded-data/
+4. Copernicus Marine, Global Sea Surface Salinity and Density,
+   DOI 10.48670/moi-00051.
+5. Copernicus Marine, Global Sea Ice Concentration (OSI SAF),
+   DOI 10.48670/moi-00136.
+6. Copernicus Marine, Arctic Ocean Physics Reanalysis,
+   DOI 10.48670/moi-00007.
+
+The final report cites each Copernicus product with dataset version,
+period and access date.

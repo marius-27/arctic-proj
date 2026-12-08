@@ -1,0 +1,23 @@
+[project]
+name = "arctic-proj"
+version = "0.1.0"
+description = "Association study of sea ice retreat and sea surface salinity in the Beaufort Gyre, using Copernicus Marine data."
+readme = "README.md"
+authors = [
+    { name = "marius-27", email = "mmunteanu54321@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--import-mode=importlib"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

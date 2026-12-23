@@ -1,11 +1,12 @@
-"""Discover sea surface salinity datasets in the Copernicus Marine catalogue.
+"""Discover and register datasets in the Copernicus Marine catalogue.
 
 Dataset identifiers, versions, variables and time coverage are read from the
 live catalogue instead of being copied by hand, so they can be checked
 against the research protocol before any data is downloaded.
 
 Run ``uv run python -m arctic_proj.catalog`` to print what the catalogue
-currently offers for the SSS product.
+currently offers for the SSS product and to check the registered sea ice
+datasets against it.
 """
 
 from __future__ import annotations
@@ -28,6 +29,12 @@ SSS_PRODUCT_ID = "MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013"
 
 SSS_STANDARD_NAME = "sea_surface_salinity"
 """CF standard name that identifies the salinity variable in a dataset."""
+
+SEA_ICE_PRODUCT_ID = "SEAICE_GLO_SEAICE_L4_REP_OBSERVATIONS_011_009"
+"""OSI SAF sea ice concentration records named in the research protocol."""
+
+SIC_STANDARD_NAME = "sea_ice_area_fraction"
+"""CF standard name of sea ice concentration (SIC)."""
 
 _PREFERRED_SERVICE = "arco-geo-series"
 _TIME_UNIT_PREFIX = "milliseconds since 1970-01-01"
@@ -58,6 +65,61 @@ class DatasetInfo:
     def has_variable(self, standard_name: str) -> bool:
         """Return True if a variable with this CF standard name is present."""
         return any(v.standard_name == standard_name for v in self.variables)
+
+
+@dataclass(frozen=True)
+class RegisteredVariable:
+    """A variable the project needs, as the catalogue is expected to name it."""
+
+    short_name: str
+    standard_name: str
+    units: str
+
+
+@dataclass(frozen=True)
+class RegisteredDataset:
+    """A dataset the project intends to use, with the variables it needs."""
+
+    family: str
+    product_id: str
+    dataset_id: str
+    part: str
+    variables: tuple[RegisteredVariable, ...]
+
+
+SIC_VARIABLES = (
+    RegisteredVariable("ice_conc", SIC_STANDARD_NAME, "%"),
+    RegisteredVariable(
+        "total_standard_uncertainty", f"{SIC_STANDARD_NAME} standard_error", "%"
+    ),
+    RegisteredVariable("status_flag", f"{SIC_STANDARD_NAME} status_flag", ""),
+)
+"""Concentration, its total uncertainty and the per-pixel status flags."""
+
+
+def _sea_ice(family: str, dataset_id: str) -> RegisteredDataset:
+    return RegisteredDataset(
+        family=family,
+        product_id=SEA_ICE_PRODUCT_ID,
+        dataset_id=dataset_id,
+        part="default",
+        variables=SIC_VARIABLES,
+    )
+
+
+SEA_ICE_DATASETS = (
+    # SMMR, SSM/I and SSMIS family: the OSI-450-a1 climate data record
+    # (from 1978) continued by the OSI-430-a interim record.
+    _sea_ice("smmr-ssmi-ssmis", "OSISAF-GLO-SEAICE_CONC_TIMESERIES-NH-LA-OBS"),
+    _sea_ice("smmr-ssmi-ssmis", "OSISAF-GLO-SEAICE_CONC_CONT_TIMESERIES-NH-LA-OBS"),
+    # AMSR-E and AMSR2 family: the OSI-458 climate data record (from 2002)
+    # continued by the OSI-438 interim record.
+    _sea_ice("amsr", "osisaf_obs-si_glo_phy_sic-north_my_amsr_cdr_P1D-m"),
+    _sea_ice("amsr", "osisaf_obs-si_glo_phy_sic-north_my_amsr_icdr_P1D-m"),
+)
+"""Northern hemisphere SIC candidates. Each family is a climate data record
+plus its interim continuation; which family the analysis uses is recorded in
+the source provenance manifest, not here."""
 
 
 def parse_catalogue(catalogue: CopernicusMarineCatalogue) -> list[DatasetInfo]:
@@ -94,8 +156,39 @@ def select_with_variable(
     return [d for d in datasets if d.has_variable(standard_name)]
 
 
-def discover_sss_datasets(product_id: str = SSS_PRODUCT_ID) -> list[DatasetInfo]:
-    """Query the Copernicus Marine catalogue for datasets that contain SSS.
+def check_registered(
+    registered: Iterable[RegisteredDataset], datasets: Iterable[DatasetInfo]
+) -> list[str]:
+    """Compare registered datasets with the catalogue and list the problems.
+
+    An empty list means every registered dataset and variable was found with
+    the expected standard name and units, and none has a retirement date.
+    """
+    found = {(d.dataset_id, d.part): d for d in datasets}
+    problems = []
+    for reg in registered:
+        info = found.get((reg.dataset_id, reg.part))
+        if info is None:
+            problems.append(f"{reg.dataset_id} (part {reg.part}): not in catalogue")
+            continue
+        if info.retired_date:
+            problems.append(f"{reg.dataset_id}: retirement date {info.retired_date}")
+        actual = {v.short_name: v for v in info.variables}
+        for var in reg.variables:
+            got = actual.get(var.short_name)
+            if got is None:
+                problems.append(f"{reg.dataset_id}: missing variable {var.short_name}")
+            elif (got.standard_name, got.units or "") != (var.standard_name, var.units):
+                problems.append(
+                    f"{reg.dataset_id}: {var.short_name} is "
+                    f"{got.standard_name!r} [{got.units!r}], expected "
+                    f"{var.standard_name!r} [{var.units!r}]"
+                )
+    return problems
+
+
+def describe_product(product_id: str) -> list[DatasetInfo]:
+    """Query the Copernicus Marine catalogue for every dataset of a product.
 
     Needs network access but no credentials: the catalogue is public.
     """
@@ -104,7 +197,12 @@ def discover_sss_datasets(product_id: str = SSS_PRODUCT_ID) -> list[DatasetInfo]
     catalogue = copernicusmarine.describe(
         product_id=product_id, disable_progress_bar=True
     )
-    return select_with_variable(parse_catalogue(catalogue), SSS_STANDARD_NAME)
+    return parse_catalogue(catalogue)
+
+
+def discover_sss_datasets(product_id: str = SSS_PRODUCT_ID) -> list[DatasetInfo]:
+    """Datasets of the SSS product that contain sea surface salinity."""
+    return select_with_variable(describe_product(product_id), SSS_STANDARD_NAME)
 
 
 def _part_variables(part: CopernicusMarinePart) -> list[CopernicusMarineVariable]:
@@ -167,8 +265,24 @@ def _format(dataset: DatasetInfo) -> str:
 
 
 def main() -> None:
+    print("== Sea surface salinity ==")
     for dataset in discover_sss_datasets():
         print(_format(dataset))
+
+    print("\n== Registered sea ice datasets ==")
+    sea_ice = describe_product(SEA_ICE_PRODUCT_ID)
+    by_key = {(d.dataset_id, d.part): d for d in sea_ice}
+    for reg in SEA_ICE_DATASETS:
+        info = by_key.get((reg.dataset_id, reg.part))
+        if info is not None:
+            print(f"[{reg.family}] {_format(info)}")
+
+    problems = check_registered(SEA_ICE_DATASETS, sea_ice)
+    for problem in problems:
+        print(f"PROBLEM: {problem}")
+    if problems:
+        raise SystemExit(1)
+    print("\nAll registered sea ice datasets match the catalogue.")
 
 
 if __name__ == "__main__":

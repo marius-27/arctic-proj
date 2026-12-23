@@ -11,7 +11,15 @@ from types import SimpleNamespace as NS
 import pytest
 
 from arctic_proj.catalog import (
+    SEA_ICE_DATASETS,
+    SEA_ICE_PRODUCT_ID,
+    SIC_STANDARD_NAME,
+    SIC_VARIABLES,
     SSS_STANDARD_NAME,
+    DatasetInfo,
+    RegisteredDataset,
+    VariableInfo,
+    check_registered,
     parse_catalogue,
     select_with_variable,
 )
@@ -144,3 +152,97 @@ def test_select_keeps_only_datasets_with_salinity() -> None:
     selected = select_with_variable(parse_catalogue(cat), SSS_STANDARD_NAME)
 
     assert [d.dataset_id for d in selected] == ["with_sss"]
+
+
+# --- Sea ice registry -------------------------------------------------------
+
+
+def catalogue_entry(dataset_id, variables, part="default", retired=None):
+    """A DatasetInfo as parse_catalogue would return it."""
+    return DatasetInfo(
+        product_id=SEA_ICE_PRODUCT_ID,
+        dataset_id=dataset_id,
+        version="202603",
+        part=part,
+        variables=tuple(variables),
+        time_start=None,
+        time_end=None,
+        retired_date=retired,
+    )
+
+
+SIC_IN_CATALOGUE = [
+    VariableInfo("ice_conc", "sea_ice_area_fraction", "%"),
+    VariableInfo(
+        "total_standard_uncertainty", "sea_ice_area_fraction standard_error", "%"
+    ),
+    VariableInfo("status_flag", "sea_ice_area_fraction status_flag", ""),
+]
+
+REGISTERED = RegisteredDataset(
+    family="test",
+    product_id=SEA_ICE_PRODUCT_ID,
+    dataset_id="sic_north",
+    part="default",
+    variables=SIC_VARIABLES,
+)
+
+
+def test_registered_dataset_matching_catalogue_has_no_problems() -> None:
+    entries = [catalogue_entry("sic_north", SIC_IN_CATALOGUE)]
+
+    assert check_registered([REGISTERED], entries) == []
+
+
+def test_missing_dataset_or_part_is_reported() -> None:
+    entries = [catalogue_entry("sic_north", SIC_IN_CATALOGUE, part="originalGrid")]
+
+    [problem] = check_registered([REGISTERED], entries)
+
+    assert "not in catalogue" in problem
+
+
+def test_missing_variable_is_reported() -> None:
+    entries = [catalogue_entry("sic_north", SIC_IN_CATALOGUE[:1])]
+
+    problems = check_registered([REGISTERED], entries)
+
+    assert problems == [
+        "sic_north: missing variable total_standard_uncertainty",
+        "sic_north: missing variable status_flag",
+    ]
+
+
+def test_changed_units_are_reported() -> None:
+    fraction = VariableInfo("ice_conc", "sea_ice_area_fraction", "1")
+    entries = [catalogue_entry("sic_north", [fraction, *SIC_IN_CATALOGUE[1:]])]
+
+    [problem] = check_registered([REGISTERED], entries)
+
+    assert "ice_conc" in problem and "expected" in problem
+
+
+def test_missing_units_count_as_empty() -> None:
+    flag = VariableInfo("status_flag", "sea_ice_area_fraction status_flag", None)
+    entries = [catalogue_entry("sic_north", [*SIC_IN_CATALOGUE[:2], flag])]
+
+    assert check_registered([REGISTERED], entries) == []
+
+
+def test_retirement_date_is_reported() -> None:
+    entries = [catalogue_entry("sic_north", SIC_IN_CATALOGUE, retired="2027-01-12")]
+
+    [problem] = check_registered([REGISTERED], entries)
+
+    assert "retirement date 2027-01-12" in problem
+
+
+def test_sea_ice_registry_is_northern_hemisphere_sic() -> None:
+    ids = [d.dataset_id for d in SEA_ICE_DATASETS]
+
+    assert len(ids) == len(set(ids))
+    for dataset in SEA_ICE_DATASETS:
+        assert dataset.product_id == SEA_ICE_PRODUCT_ID
+        assert "-SH-" not in dataset.dataset_id
+        assert "south" not in dataset.dataset_id
+        assert dataset.variables[0].standard_name == SIC_STANDARD_NAME

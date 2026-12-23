@@ -9,6 +9,18 @@ Status: work in progress. No results have been computed yet.
 The research question, hypotheses, data sources and interpretation rules
 are fixed in advance in the [research protocol](docs/research-protocol.md).
 
+## Data
+
+Sources, versions and time coverage are recorded in
+[data-provenance.md](docs/data-provenance.md). To set up a Copernicus
+Marine account without exposing credentials and download the data, see
+[data-access.md](docs/data-access.md):
+
+```
+uv run copernicusmarine login
+uv run python -m arctic_proj.download sss sea-ice
+```
+
 ## Development
 
 Requires [uv](https://docs.astral.sh/uv/).

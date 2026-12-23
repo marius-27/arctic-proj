@@ -13,6 +13,14 @@ wheels/
 # Downloaded data (raw data is never versioned)
 /data/
 
+# Credentials (see docs/data-access.md); never versioned
+.env
+.env.*
+.copernicusmarine-credentials
+.netrc
+_netrc
+motuclient-python.ini
+
 # Local project roadmap
 /roadmap/
 

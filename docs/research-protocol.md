@@ -82,8 +82,9 @@ configuration and aggregated results are versioned.
 
 ## 6. Methods
 
-1. Store the region, seasons, variables, periods and validity rules in
-   YAML configuration files before analysis.
+1. Fix the region, seasons, variables, periods and validity rules before
+   analysis, as named constants in the versioned code (for example
+   `masking.py`, `grid.py`, `seasonal.py`), each covered by tests.
 2. Download SSS and SIC separately. For each product, record source,
    resolution, coverage, units and stated uncertainty.
 3. Bring variables onto a common grid without presenting interpolation as
@@ -128,8 +129,8 @@ These are set and committed before any association result is interpreted.
 | Ice threshold for SSS masking | Monthly mean OSI SAF SIC ≤ 15 % (fixed 2026-12-24) | A monthly SSS sample is kept only if this holds in its cell; results also reported for ≤ 5 %, ≤ 30 % and daily maximum ≤ 15 % |
 | Common grid | 0.25° latitude × 1° longitude (fixed 2026-12-24) | Not finer than the ~25 km native SIC resolution; edges on SSS cell edges; conservative regridding |
 | Region mask on the common grid | More than 50 % of cell area deeper than 300 m (fixed 2026-12-24) | Majority rule on the GLORYS12 static bathymetry |
-| Minimum valid coverage per month | To be decided | Fixed after coverage tables are produced, before association tests |
-| Seasons | To be decided | Defined in configuration before seasonal aggregation |
+| Minimum valid coverage per month | 10 % of the region's area (fixed 2026-12-24) | Share of the region with valid, ice-free SSS; set from the coverage tables before any association test; results also reported for 5 % and 20 % |
+| Seasons | Winter Jan–Apr, melt May–Jul, open water Aug–Sep, freeze-up Oct–Dec (fixed 2026-12-24) | Follow the sea ice cycle; never cross a year boundary; a seasonal value records how many valid months it rests on |
 | Lags | 0–3 months | Only on predefined windows |
 | Autocorrelation control | To be decided | Method chosen and documented before association tests |
 | S<sub>ref</sub> for FWC | 34.8 | Fixed, following the reference literature |

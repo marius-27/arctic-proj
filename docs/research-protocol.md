@@ -131,8 +131,10 @@ These are set and committed before any association result is interpreted.
 | Region mask on the common grid | More than 50 % of cell area deeper than 300 m (fixed 2026-12-24) | Majority rule on the GLORYS12 static bathymetry |
 | Minimum valid coverage per month | 10 % of the region's area (fixed 2026-12-24) | Share of the region with valid, ice-free SSS; set from the coverage tables before any association test; results also reported for 5 % and 20 % |
 | Seasons | Winter Jan–Apr, melt May–Jul, open water Aug–Sep, freeze-up Oct–Dec (fixed 2026-12-24) | Follow the sea ice cycle; never cross a year boundary; a seasonal value records how many valid months it rests on |
-| Lags | 0–3 months | Only on predefined windows |
-| Autocorrelation control | To be decided | Method chosen and documented before association tests |
+| Lags and test windows | 0–3 months on predefined windows only (fixed 2026-12-24) | Main: September SSS anomaly vs SIC anomaly of September, August, July and June of the same year (lags 0–3). Secondary: August and October SSS vs SIC of the same month (lag 0). Six tests in all; no other window is tested as a hypothesis |
+| Autocorrelation control | Effective sample size and moving-block bootstrap (fixed 2026-12-24) | p-values from a t-test with N<sub>eff</sub> − 2 degrees of freedom, N<sub>eff</sub> = N (1 − r<sub>1</sub>r<sub>2</sub>) / (1 + r<sub>1</sub>r<sub>2</sub>) (Bretherton et al. 1999), r<sub>1</sub>, r<sub>2</sub> the lag-1 autocorrelations of the two series between consecutive valid years, a negative product set to 0. Confidence intervals from a moving-block bootstrap over years (blocks of 3 years). The more conservative of the two is reported |
+| Multiple comparisons | Holm–Bonferroni over the six tests, α = 0.05 (fixed 2026-12-24) | Applied per method (Pearson, Spearman) to the effective-N p-values |
+| Main configuration | Ice rule monthly mean SIC ≤ 15 %, coverage ≥ 10 % (fixed 2026-12-24) | The other ice rules and coverage thresholds are sensitivity analyses (H3), reported alongside but not used to choose a result |
 | S<sub>ref</sub> for FWC | 34.8 | Fixed, following the reference literature |
 
 ## 9. Published benchmarks
@@ -186,6 +188,13 @@ These are set and committed before any association result is interpreted.
    DOI 10.48670/moi-00136.
 6. Copernicus Marine, Arctic Ocean Physics Reanalysis,
    DOI 10.48670/moi-00007.
+7. Bretherton, C. S., Widmann, M., Dymnikov, V. P., Wallace, J. M. and
+   Bladé, I. (1999). The effective number of spatial degrees of freedom of
+   a time-varying field. Journal of Climate, 12, 1990–2009.
+8. Künsch, H. R. (1989). The jackknife and the bootstrap for general
+   stationary observations. Annals of Statistics, 17, 1217–1241.
+9. Holm, S. (1979). A simple sequentially rejective multiple test
+   procedure. Scandinavian Journal of Statistics, 6, 65–70.
 
 The final report cites each Copernicus product with dataset version,
 period and access date.

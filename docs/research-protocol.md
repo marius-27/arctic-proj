@@ -58,6 +58,7 @@ time coverage and variables are recorded in
 | Main sea ice | `SEAICE_GLO_SEAICE_L4_REP_OBSERVATIONS_011_009`, northern hemisphere SMMR/SSM/I/SSMIS record (OSI-450-a1 + OSI-430-a) | Daily SIC aggregated to monthly; used for masking and seasonal retreat |
 | Sea ice sensitivity | same product, northern hemisphere AMSR record (OSI-458 + OSI-438) | Repeats the SIC analyses on the common period to test dependence on the SIC record |
 | 3D salinity (optional) | `ARCTIC_MULTIYEAR_PHY_002_003` / `cmems_mod_arc_phy_my_topaz4_P1M` | FWC extension, only if salinity on depth levels is confirmed |
+| Bathymetry | `GLOBAL_MULTIYEAR_PHY_001_030` / `cmems_mod_glo_phy_my_0.083deg_static`, part `bathy` | Sea floor depth for the 300 m region mask |
 | External validation | WHOI Beaufort Gyre Observing System gridded FWC | Independent comparison; not Copernicus |
 
 Raw data and credentials are never committed. Only metadata,
@@ -124,7 +125,9 @@ These are set and committed before any association result is interpreted.
 | Parameter | Status | Decision rule |
 |---|---|---|
 | Climatology reference period | To be decided | Chosen after checking valid SSS coverage; candidate window 2011–2020 |
-| Ice threshold for SSS masking | To be decided | Fixed before association tests; results also reported for alternative thresholds |
+| Ice threshold for SSS masking | Monthly mean OSI SAF SIC ≤ 15 % (fixed 2026-12-24) | A monthly SSS sample is kept only if this holds in its cell; results also reported for ≤ 5 %, ≤ 30 % and daily maximum ≤ 15 % |
+| Common grid | 0.25° latitude × 1° longitude (fixed 2026-12-24) | Not finer than the ~25 km native SIC resolution; edges on SSS cell edges; conservative regridding |
+| Region mask on the common grid | More than 50 % of cell area deeper than 300 m (fixed 2026-12-24) | Majority rule on the GLORYS12 static bathymetry |
 | Minimum valid coverage per month | To be decided | Fixed after coverage tables are produced, before association tests |
 | Seasons | To be decided | Defined in configuration before seasonal aggregation |
 | Lags | 0–3 months | Only on predefined windows |
@@ -160,6 +163,7 @@ These are set and committed before any association result is interpreted.
 | Risk | Mitigation |
 |---|---|
 | SSS contamination near ice and coast | Exclude with thresholds and flags; report coverage |
+| SSS values under ice come from the product's analysis, not from observations (present under full ice cover, with lower stated error than over open water) | Never used: excluded by the ice threshold; the remaining sample is mostly July–October and its extent varies strongly between years, so coverage is reported with every result |
 | Multi-observation SSS from 1993 is not satellite SSS from 1993 | Separate multi-observation analysis from the SMOS (2009+) and SMAP (2015+) periods |
 | Mistaking melt for a causal relationship | Regressions with seasonality and lags; discuss wind, rivers and advection |
 | FWC derived from a single level | Not allowed: without vertical profiles only SSS is delivered |

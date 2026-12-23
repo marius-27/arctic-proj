@@ -1,0 +1,128 @@
+"""Subset requests and the download step, tested offline.
+
+``copernicusmarine.subset`` is replaced by a fake that records its arguments
+and writes a small file, so no network access or credentials are needed.
+"""
+
+import dataclasses
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from arctic_proj.download import (
+    BEAUFORT_BBOX,
+    SSS_MONTHLY,
+    BoundingBox,
+    SubsetRequest,
+    download_subset,
+    subset_arguments,
+)
+
+
+def request(**changes) -> SubsetRequest:
+    base = SubsetRequest(
+        dataset_id="dataset_x",
+        version="202611",
+        variables=("sos",),
+        bbox=BEAUFORT_BBOX,
+        start=date(2010, 1, 1),
+        end=date(2010, 12, 1),
+    )
+    return dataclasses.replace(base, **changes)
+
+
+class FakeSubset:
+    """Stands in for copernicusmarine.subset: records calls, writes a file."""
+
+    def __init__(self) -> None:
+        self.calls: list[dict] = []
+
+    def __call__(self, **kwargs) -> None:
+        self.calls.append(kwargs)
+        Path(kwargs["output_directory"], kwargs["output_filename"]).write_bytes(b"x")
+
+
+def test_beaufort_box_matches_protocol() -> None:
+    assert BEAUFORT_BBOX == BoundingBox(-170.0, -130.0, 70.0, 81.0)
+
+
+def test_sss_request_matches_provenance_manifest() -> None:
+    assert SSS_MONTHLY.dataset_id == "cmems_obs-mob_glo_phy-sss_my_multi_P1M-m"
+    assert SSS_MONTHLY.version == "202611"
+    assert SSS_MONTHLY.variables == ("sos", "sos_error", "sea_ice_fraction")
+    assert (SSS_MONTHLY.start, SSS_MONTHLY.end) == (date(1993, 1, 1), date(2025, 5, 1))
+
+
+@pytest.mark.parametrize(
+    "bbox",
+    [
+        (-130.0, -170.0, 70.0, 81.0),  # longitudes reversed
+        (170.0, 190.0, 70.0, 81.0),  # beyond 180
+        (-170.0, -130.0, 81.0, 70.0),  # latitudes reversed
+        (-170.0, -130.0, 70.0, 91.0),  # beyond the pole
+    ],
+)
+def test_invalid_bounding_box_is_rejected(bbox) -> None:
+    with pytest.raises(ValueError):
+        BoundingBox(*bbox)
+
+
+def test_request_needs_variables_and_ordered_dates() -> None:
+    with pytest.raises(ValueError, match="variable"):
+        request(variables=())
+    with pytest.raises(ValueError, match="after"):
+        request(start=date(2011, 1, 1), end=date(2010, 1, 1))
+
+
+def test_filename_is_readable_and_stable() -> None:
+    name = request().filename()
+
+    assert name.startswith("dataset_x_202611_2010-01-01_2010-12-01_")
+    assert name.endswith(".nc")
+    assert name == request().filename()
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"variables": ("sos", "sos_error")},
+        {"bbox": BoundingBox(-160.0, -140.0, 72.0, 78.0)},
+        {"part": "originalGrid"},
+        {"version": "202507"},
+    ],
+)
+def test_filename_changes_with_any_field(changes) -> None:
+    assert request(**changes).filename() != request().filename()
+
+
+def test_subset_arguments() -> None:
+    args = subset_arguments(request(), Path("out/file.nc"))
+
+    assert args == {
+        "dataset_id": "dataset_x",
+        "dataset_version": "202611",
+        "dataset_part": "default",
+        "variables": ["sos"],
+        "minimum_longitude": -170.0,
+        "maximum_longitude": -130.0,
+        "minimum_latitude": 70.0,
+        "maximum_latitude": 81.0,
+        "start_datetime": "2010-01-01",
+        "end_datetime": "2010-12-01",
+        "output_directory": Path("out"),
+        "output_filename": "file.nc",
+        "file_format": "netcdf",
+        "overwrite": True,
+    }
+
+
+def test_download_writes_partial_file_then_renames(tmp_path) -> None:
+    fake = FakeSubset()
+
+    path = download_subset(request(), tmp_path / "raw", subset=fake)
+
+    [call] = fake.calls
+    assert call["output_filename"].endswith(".partial.nc")
+    assert path == tmp_path / "raw" / request().filename()
+    assert [p.name for p in (tmp_path / "raw").iterdir()] == [path.name]

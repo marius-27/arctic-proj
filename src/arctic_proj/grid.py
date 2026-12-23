@@ -38,6 +38,7 @@ from arctic_proj.download import (
     SEA_ICE_MAIN,
     SSS_MONTHLY,
 )
+from arctic_proj.quality import decode_sss
 
 EARTH_RADIUS_KM = 6371.0
 DEFAULT_PROCESSED_DIR = Path("data/processed")
@@ -282,9 +283,9 @@ def area_weighted_mean(
 
 
 def build_sss(path: Path, grid: Grid = COMMON_GRID) -> xr.Dataset:
-    """Monthly SSS fields on the common grid."""
+    """Monthly SSS fields on the common grid, decoded before regridding."""
     with xr.open_dataset(path) as ds:
-        ds = ds.squeeze("depth", drop=True)
+        ds = decode_sss(ds.squeeze("depth", drop=True))
         parts = [regrid_conservative(ds[v], grid) for v in SSS_MONTHLY.variables]
     return month_start_calendar(xr.merge(parts))
 

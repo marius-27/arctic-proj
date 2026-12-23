@@ -7,7 +7,9 @@ authors = [
     { name = "marius-27", email = "mmunteanu54321@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "copernicusmarine>=2.5.3",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]

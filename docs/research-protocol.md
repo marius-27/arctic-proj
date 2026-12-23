@@ -125,7 +125,7 @@ These are set and committed before any association result is interpreted.
 
 | Parameter | Status | Decision rule |
 |---|---|---|
-| Climatology reference period | To be decided | Chosen after checking valid SSS coverage; candidate window 2011–2020 |
+| Climatology reference period | 2010–2024, at least 5 valid years per calendar month (fixed 2026-12-24) | Chosen after checking valid SSS coverage: the core period, entirely in the satellite salinity era; 2011–2020 would leave only 10 years (Sep 10, Aug 9, Oct 5). No anomaly for months below 5 years |
 | Ice threshold for SSS masking | Monthly mean OSI SAF SIC ≤ 15 % (fixed 2026-12-24) | A monthly SSS sample is kept only if this holds in its cell; results also reported for ≤ 5 %, ≤ 30 % and daily maximum ≤ 15 % |
 | Common grid | 0.25° latitude × 1° longitude (fixed 2026-12-24) | Not finer than the ~25 km native SIC resolution; edges on SSS cell edges; conservative regridding |
 | Region mask on the common grid | More than 50 % of cell area deeper than 300 m (fixed 2026-12-24) | Majority rule on the GLORYS12 static bathymetry |

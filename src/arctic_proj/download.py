@@ -10,9 +10,9 @@ reads them from its own credentials file in the user's home directory
 (created once with ``copernicusmarine login``) or from environment
 variables.
 
-Run ``uv run python -m arctic_proj.download sss sea-ice`` to download the
-SSS subset and the main sea ice record (``sea-ice-amsr`` adds the AMSR
-record used as a sensitivity check).
+Run ``uv run python -m arctic_proj.download sss sea-ice bathymetry`` to
+download the SSS subset, the main sea ice record and the bathymetry
+(``sea-ice-amsr`` adds the AMSR record used as a sensitivity check).
 """
 
 from __future__ import annotations
@@ -63,22 +63,29 @@ class SubsetRequest:
     """Everything that defines one subset download.
 
     ``start`` and ``end`` are inclusive whole days: daily products stamped
-    at 12:00 keep their last day.
+    at 12:00 keep their last day. Both are left out (None) for static
+    datasets, such as bathymetry, which have no time axis.
     """
 
     dataset_id: str
     version: str
     variables: tuple[str, ...]
     bbox: BoundingBox
-    start: date
-    end: date
+    start: date | None = None
+    end: date | None = None
     part: str = "default"
 
     def __post_init__(self) -> None:
         if not self.variables:
             raise ValueError("A subset request needs at least one variable")
-        if self.start > self.end:
+        if (self.start is None) != (self.end is None):
+            raise ValueError("Give both start and end, or neither (static data)")
+        if self.start is not None and self.start > self.end:
             raise ValueError(f"Start {self.start} is after end {self.end}")
+
+    @property
+    def is_static(self) -> bool:
+        return self.start is None
 
     def filename(self) -> str:
         """File name derived from the request.
@@ -101,15 +108,17 @@ class SubsetRequest:
                         self.bbox.max_lat,
                     )
                 ),
-                self.start.isoformat(),
-                self.end.isoformat(),
+                *self._period(),
             ]
         )
         digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:8]
-        return (
-            f"{self.dataset_id}_{self.version}_"
-            f"{self.start.isoformat()}_{self.end.isoformat()}_{digest}.nc"
-        )
+        period = "_".join(dict.fromkeys(self._period()))
+        return f"{self.dataset_id}_{self.version}_{period}_{digest}.nc"
+
+    def _period(self) -> tuple[str, str]:
+        if self.is_static:
+            return ("static", "static")
+        return (self.start.isoformat(), self.end.isoformat())
 
 
 SSS_MONTHLY = SubsetRequest(
@@ -173,10 +182,20 @@ SEA_ICE_AMSR = (
 )
 """AMSR SIC record, used only as a sensitivity check."""
 
+BATHYMETRY = SubsetRequest(
+    dataset_id="cmems_mod_glo_phy_my_0.083deg_static",
+    version="202311",
+    part="bathy",
+    variables=("deptho",),
+    bbox=BEAUFORT_BBOX,
+)
+"""Sea floor depth (m, positive down) of the GLORYS12 reanalysis, used for
+the 300 m mask of the Beaufort Gyre Region."""
+
 
 def subset_arguments(request: SubsetRequest, output_file: Path) -> dict[str, Any]:
     """Keyword arguments for ``copernicusmarine.subset`` for one request."""
-    return {
+    arguments = {
         "dataset_id": request.dataset_id,
         "dataset_version": request.version,
         "dataset_part": request.part,
@@ -185,8 +204,6 @@ def subset_arguments(request: SubsetRequest, output_file: Path) -> dict[str, Any
         "maximum_longitude": request.bbox.max_lon,
         "minimum_latitude": request.bbox.min_lat,
         "maximum_latitude": request.bbox.max_lat,
-        "start_datetime": f"{request.start.isoformat()}T00:00:00",
-        "end_datetime": f"{request.end.isoformat()}T23:59:59",
         "output_directory": output_file.parent,
         "output_filename": output_file.name,
         "file_format": "netcdf",
@@ -195,6 +212,10 @@ def subset_arguments(request: SubsetRequest, output_file: Path) -> dict[str, Any
         # Only the temporary file is ever overwritten (see download_subset).
         "overwrite": True,
     }
+    if not request.is_static:
+        arguments["start_datetime"] = f"{request.start.isoformat()}T00:00:00"
+        arguments["end_datetime"] = f"{request.end.isoformat()}T23:59:59"
+    return arguments
 
 
 def download_subset(
@@ -251,6 +272,7 @@ REQUESTS = {
     "sss": (SSS_MONTHLY,),
     "sea-ice": SEA_ICE_MAIN,
     "sea-ice-amsr": SEA_ICE_AMSR,
+    "bathymetry": (BATHYMETRY,),
 }
 
 

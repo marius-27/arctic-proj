@@ -25,6 +25,7 @@ commit that states what changed.
 | Sea ice concentration (SIC) | Main | SMMR/SSM/I/SSMIS record, northern hemisphere |
 | Sea ice concentration (SIC) | Sensitivity check | AMSR record, northern hemisphere |
 | 3D salinity | Optional (H4) | `cmems_mod_arc_phy_my_topaz4_P1M` |
+| Sea floor depth | Main: 300 m region mask | `cmems_mod_glo_phy_my_0.083deg_static`, part `bathy` |
 
 Time coverage below is the first and last time step listed by the catalogue.
 
@@ -133,7 +134,35 @@ The dataset contains the salinity variable `so` (catalogue unit `1e-3`).
 Depth levels and vertical coverage are not checked yet; they are checked in
 `feature/fwc-optional` before any freshwater content is computed.
 
-## 4. External sources
+## 4. Bathymetry
+
+Added 2026-12-24, for the 300 m mask of the Beaufort Gyre Region
+(protocol section 5).
+
+- **Product:** `GLOBAL_MULTIYEAR_PHY_001_030`, static fields of the GLORYS12
+  global ocean reanalysis
+
+| Dataset | Version | Part | Time coverage |
+|---|---|---|---|
+| `cmems_mod_glo_phy_my_0.083deg_static` | 202311 | bathy | static (no time axis) |
+
+| Variable | CF standard name | Unit | Use |
+|---|---|---|---|
+| `deptho` | `sea_floor_depth_below_geoid` | `m` | Sea floor depth, positive down; NaN on land |
+
+The grid is 1/12° (about 0.083°), finer than the SSS (0.125°) and SIC
+(0.2° and coarser) grids. In the Beaufort box (70–81°N, 130–170°W) it has
+133 × 481 cells; 51 819 of the 62 380 ocean cells are deeper than 300 m
+(cell counts, not areas).
+
+This is a model bathymetry, smoothed to the reanalysis grid. It is chosen
+because it comes from the same catalogue and download code as the other
+sources and its resolution is finer than every analysis grid. A dedicated
+Arctic compilation such as IBCAO would resolve shelf breaks and ridges
+more precisely; if the region mask turns out to be sensitive to the
+300 m isobath, that comparison is worth making.
+
+## 5. External sources
 
 The WHOI Beaufort Gyre Observing System gridded freshwater content is not
 part of the Copernicus catalogue and is not checked here. It is recorded

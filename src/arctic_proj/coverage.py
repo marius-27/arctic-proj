@@ -23,7 +23,7 @@ from pathlib import Path
 import pandas as pd
 import xarray as xr
 
-from arctic_proj.grid import DEFAULT_PROCESSED_DIR
+from arctic_proj.grid import DEFAULT_PROCESSED_DIR, require_same_grid
 from arctic_proj.masking import ALL_RULES, MAIN_RULE
 
 MONTH_NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
@@ -43,6 +43,7 @@ def coverage_table(
     ``ice_free`` masks along ``rule``; ``region`` the ``cell_area`` and
     ``region_mask`` of the common grid.
     """
+    require_same_grid(sss, masks, region)
     in_region = region["region_mask"].astype(bool)
     area = region["cell_area"].where(in_region, 0.0)
     region_area = float(area.sum())

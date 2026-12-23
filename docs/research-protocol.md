@@ -47,14 +47,16 @@ only from full vertical profiles (H4), never from a single surface layer.
 
 All Copernicus datasets are identified by product ID, dataset ID and
 version, with their valid period stated explicitly. The identifiers below
-come from the research plan and are verified against the Copernicus Marine
-catalogue in branch `feature/salinity-catalog` before use.
+were checked against the Copernicus Marine catalogue on 2026-12-24; versions,
+time coverage and variables are recorded in
+[data-provenance.md](data-provenance.md).
 
 | Role | Product / dataset | Use |
 |---|---|---|
-| Main SSS | `MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013` / `cmems_obs-mob_glo_phy-sss_my_multi_P1M` | Monthly multi-year series |
-| SSS update | same product / `cmems_obs-mob_glo_phy-sss_nrt_multi_P1M` | Near-real-time months; overlap with the multi-year series is compared, not blindly merged |
-| Sea ice | `SEAICE_GLO_SEAICE_L4_REP_OBSERVATIONS_011_009` (OSI SAF northern hemisphere or AMSR family) | Daily SIC aggregated to monthly; used for masking and seasonal retreat |
+| Main SSS | `MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013` / `cmems_obs-mob_glo_phy-sss_my_multi_P1M-m` | Monthly multi-year series |
+| SSS update | same product / `cmems_obs-mob_glo_phy-sss_nrt_multi_P1M-m` | Near-real-time months; overlap with the multi-year series is compared, not blindly merged |
+| Main sea ice | `SEAICE_GLO_SEAICE_L4_REP_OBSERVATIONS_011_009`, northern hemisphere SMMR/SSM/I/SSMIS record (OSI-450-a1 + OSI-430-a) | Daily SIC aggregated to monthly; used for masking and seasonal retreat |
+| Sea ice sensitivity | same product, northern hemisphere AMSR record (OSI-458 + OSI-438) | Repeats the SIC analyses on the common period to test dependence on the SIC record |
 | 3D salinity (optional) | `ARCTIC_MULTIYEAR_PHY_002_003` / `cmems_mod_arc_phy_my_topaz4_P1M` | FWC extension, only if salinity on depth levels is confirmed |
 | External validation | WHOI Beaufort Gyre Observing System gridded FWC | Independent comparison; not Copernicus |
 
@@ -162,7 +164,7 @@ These are set and committed before any association result is interpreted.
 | Mistaking melt for a causal relationship | Regressions with seasonality and lags; discuss wind, rivers and advection |
 | FWC derived from a single level | Not allowed: without vertical profiles only SSS is delivered |
 | Different resolutions and incomplete sampling | Conservative interpolation where appropriate; area weighting; sensitivity to pixel selection |
-| NRT and multi-year series overlap in 2024 | Check revisions and differences on the overlap; treat as distinct series if needed |
+| NRT and multi-year series overlap (2024-07 to 2025-05) | Check revisions and differences on the overlap; treat as distinct series if needed |
 
 ## References
 

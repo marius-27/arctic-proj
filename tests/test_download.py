@@ -12,6 +12,7 @@ import pytest
 
 from arctic_proj.catalog import SEA_ICE_DATASETS, SIC_VARIABLES
 from arctic_proj.download import (
+    BATHYMETRY,
     BEAUFORT_BBOX,
     SEA_ICE_AMSR,
     SEA_ICE_END,
@@ -176,3 +177,41 @@ def test_download_all_returns_paths_in_order(tmp_path) -> None:
 
     assert paths == [tmp_path / r.filename() for r in requests]
     assert len(fake.calls) == 2
+
+
+# --- Static datasets (bathymetry) -------------------------------------------
+
+
+def test_static_request_sends_no_time_bounds() -> None:
+    args = subset_arguments(BATHYMETRY, Path("out/bathy.nc"))
+
+    assert "start_datetime" not in args
+    assert "end_datetime" not in args
+    assert args["dataset_part"] == "bathy"
+    assert args["variables"] == ["deptho"]
+
+
+def test_static_request_filename() -> None:
+    name = BATHYMETRY.filename()
+
+    assert name.startswith("cmems_mod_glo_phy_my_0.083deg_static_202311_static_")
+    assert name.endswith(".nc")
+
+
+def test_start_and_end_go_together() -> None:
+    with pytest.raises(ValueError, match="both start and end"):
+        request(end=None)
+    with pytest.raises(ValueError, match="both start and end"):
+        request(start=None)
+
+
+def test_existing_file_names_did_not_change() -> None:
+    # Files already downloaded must keep being found in the cache.
+    assert SSS_MONTHLY.filename() == (
+        "cmems_obs-mob_glo_phy-sss_my_multi_P1M-m_202611_"
+        "1993-01-01_2025-05-01_22179d22.nc"
+    )
+    assert SEA_ICE_MAIN[0].filename() == (
+        "OSISAF-GLO-SEAICE_CONC_TIMESERIES-NH-LA-OBS_202003_"
+        "1993-01-01_2020-12-31_1245a4f5.nc"
+    )

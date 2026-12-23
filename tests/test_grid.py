@@ -19,6 +19,7 @@ from arctic_proj.grid import (
     overlap_weights,
     regrid_conservative,
     regular_edges,
+    require_same_grid,
 )
 
 
@@ -334,3 +335,34 @@ def test_regional_mean_on_common_grid_matches_source() -> None:
     a = source_area(src)
     expected = (np.where(ok, values, 0) * a).sum() / (ok * a).sum()
     assert common.item() == pytest.approx(expected, rel=1e-10)
+
+
+# --- Same-grid check --------------------------------------------------------------
+
+
+def test_same_grid_passes_for_identical_coordinates() -> None:
+    a = field(np.ones((2, 8)), 0.125, 0.125)
+    b = field(np.zeros((3, 2, 8)), 0.125, 0.125)  # extra time dimension is fine
+
+    require_same_grid(a, b, a.to_dataset())
+
+
+def test_tiny_coordinate_shift_is_refused() -> None:
+    a = field(np.ones((2, 8)), 0.125, 0.125)
+    b = a.assign_coords(longitude=a["longitude"] + 1e-9)
+
+    with pytest.raises(ValueError, match="same latitude/longitude grid"):
+        require_same_grid(a, b)
+
+
+def test_different_extent_is_refused() -> None:
+    a = field(np.ones((2, 8)), 0.125, 0.125)
+
+    with pytest.raises(ValueError, match="same latitude/longitude grid"):
+        require_same_grid(a, a.isel(longitude=slice(0, 7)))
+
+
+def test_objects_without_a_grid_are_not_compared() -> None:
+    series = xr.DataArray([1.0, 2.0], dims="time")
+
+    require_same_grid(series, field(np.ones((2, 8)), 0.125, 0.125))

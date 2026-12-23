@@ -28,7 +28,7 @@ from typing import Literal
 
 import xarray as xr
 
-from arctic_proj.grid import DEFAULT_PROCESSED_DIR
+from arctic_proj.grid import DEFAULT_PROCESSED_DIR, require_same_grid
 
 
 @dataclass(frozen=True)
@@ -96,6 +96,7 @@ def mask_sss(
     The valid fraction of ``sos`` is set to 0 there as well, so area
     weighted means leave those cells out. The input is not modified.
     """
+    require_same_grid(sss, daily_sic)
     keep = ice_free(daily_sic, sss["time"], rule)
     out = sss.copy()
     for name in ("sos", "sos_error"):
@@ -115,6 +116,7 @@ def build_ice_masks(
     sss: xr.Dataset, daily_sic: xr.DataArray, rules=ALL_RULES
 ) -> xr.Dataset:
     """Ice-free masks for several rules, stacked along a ``rule`` dimension."""
+    require_same_grid(sss, daily_sic)
     masks = [ice_free(daily_sic, sss["time"], r).drop_attrs() for r in rules]
     stacked = xr.concat(masks, dim="rule").assign_coords(rule=[r.name for r in rules])
     out = stacked.to_dataset(name="ice_free")

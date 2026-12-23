@@ -263,6 +263,26 @@ def monthly_mean(daily: xr.DataArray) -> xr.Dataset:
     )
 
 
+def require_same_grid(*objects: xr.Dataset | xr.DataArray) -> None:
+    """Raise if the objects do not share exactly the same latitude/longitude.
+
+    xarray would otherwise combine fields on slightly different grids by
+    keeping only the shared cells, silently dropping the rest. Objects
+    without latitude/longitude coordinates have no grid to compare.
+    """
+    grids = [
+        xr.Dataset(coords={c: o[c] for c in ("latitude", "longitude") if c in o.coords})
+        for o in objects
+    ]
+    try:
+        xr.align(*grids, join="exact")
+    except ValueError as error:
+        raise ValueError(
+            "Fields are not on the same latitude/longitude grid; "
+            "regrid them to the common grid first"
+        ) from error
+
+
 def area_weighted_mean(
     field: xr.DataArray,
     area: xr.DataArray,

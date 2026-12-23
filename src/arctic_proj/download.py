@@ -10,18 +10,22 @@ reads them from its own credentials file in the user's home directory
 (created once with ``copernicusmarine login``) or from environment
 variables.
 
-Run ``uv run python -m arctic_proj.download sss`` to download the SSS subset.
+Run ``uv run python -m arctic_proj.download sss sea-ice`` to download the
+SSS subset and the main sea ice record (``sea-ice-amsr`` adds the AMSR
+record used as a sensitivity check).
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
+
+from tqdm.auto import tqdm
 
 DEFAULT_RAW_DIR = Path("data/raw")
 
@@ -56,7 +60,11 @@ in ``feature/beaufort-domain``."""
 
 @dataclass(frozen=True)
 class SubsetRequest:
-    """Everything that defines one subset download."""
+    """Everything that defines one subset download.
+
+    ``start`` and ``end`` are inclusive whole days: daily products stamped
+    at 12:00 keep their last day.
+    """
 
     dataset_id: str
     version: str
@@ -115,6 +123,56 @@ SSS_MONTHLY = SubsetRequest(
 """Monthly multi-year SSS, with its uncertainty and the product's own ice
 field, over the whole period listed in docs/data-provenance.md."""
 
+SEA_ICE_VARIABLES = ("ice_conc", "total_standard_uncertainty", "status_flag")
+
+SEA_ICE_END = date(2025, 5, 31)
+"""Last day of the last month of the multi-year SSS series."""
+
+
+def _sea_ice(dataset_id: str, version: str, start: date, end: date) -> SubsetRequest:
+    return SubsetRequest(
+        dataset_id=dataset_id,
+        version=version,
+        variables=SEA_ICE_VARIABLES,
+        bbox=BEAUFORT_BBOX,
+        start=start,
+        end=end,
+    )
+
+
+SEA_ICE_MAIN = (
+    _sea_ice(
+        "OSISAF-GLO-SEAICE_CONC_TIMESERIES-NH-LA-OBS",
+        "202003",
+        date(1993, 1, 1),
+        date(2020, 12, 31),
+    ),
+    _sea_ice(
+        "OSISAF-GLO-SEAICE_CONC_CONT_TIMESERIES-NH-LA-OBS",
+        "202003",
+        date(2021, 1, 1),
+        SEA_ICE_END,
+    ),
+)
+"""Main SIC record (SMMR/SSM/I/SSMIS): climate data record, then its interim
+continuation, over the multi-year SSS period."""
+
+SEA_ICE_AMSR = (
+    _sea_ice(
+        "osisaf_obs-si_glo_phy_sic-north_my_amsr_cdr_P1D-m",
+        "202603",
+        date(2002, 6, 1),
+        date(2020, 12, 31),
+    ),
+    _sea_ice(
+        "osisaf_obs-si_glo_phy_sic-north_my_amsr_icdr_P1D-m",
+        "202603",
+        date(2021, 1, 1),
+        SEA_ICE_END,
+    ),
+)
+"""AMSR SIC record, used only as a sensitivity check."""
+
 
 def subset_arguments(request: SubsetRequest, output_file: Path) -> dict[str, Any]:
     """Keyword arguments for ``copernicusmarine.subset`` for one request."""
@@ -127,11 +185,13 @@ def subset_arguments(request: SubsetRequest, output_file: Path) -> dict[str, Any
         "maximum_longitude": request.bbox.max_lon,
         "minimum_latitude": request.bbox.min_lat,
         "maximum_latitude": request.bbox.max_lat,
-        "start_datetime": request.start.isoformat(),
-        "end_datetime": request.end.isoformat(),
+        "start_datetime": f"{request.start.isoformat()}T00:00:00",
+        "end_datetime": f"{request.end.isoformat()}T23:59:59",
         "output_directory": output_file.parent,
         "output_filename": output_file.name,
         "file_format": "netcdf",
+        # Lossless; land and open-ocean cells compress well.
+        "netcdf_compression_level": 1,
         # Only the temporary file is ever overwritten (see download_subset).
         "overwrite": True,
     }
@@ -166,17 +226,43 @@ def download_subset(
     return target
 
 
-REQUESTS = {"sss": SSS_MONTHLY}
+def download_all(
+    requests: Iterable[SubsetRequest],
+    output_dir: Path = DEFAULT_RAW_DIR,
+    subset: Callable[..., Any] | None = None,
+    progress: bool = True,
+) -> list[Path]:
+    """Download several subsets in order, with a progress bar over files.
+
+    Each dataset is requested as one file over its whole period: the data
+    is stored in chunks spanning several years, so splitting a request by
+    year would transfer the same chunks many times.
+    """
+    requests = list(requests)
+    return [
+        download_subset(request, output_dir, subset)
+        for request in tqdm(
+            requests, desc="Datasets", unit="file", disable=not progress
+        )
+    ]
+
+
+REQUESTS = {
+    "sss": (SSS_MONTHLY,),
+    "sea-ice": SEA_ICE_MAIN,
+    "sea-ice-amsr": SEA_ICE_AMSR,
+}
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("source", choices=sorted(REQUESTS))
+    parser.add_argument("sources", nargs="+", choices=sorted(REQUESTS))
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_RAW_DIR)
     args = parser.parse_args(argv)
 
-    path = download_subset(REQUESTS[args.source], args.output_dir)
-    print(path)
+    requests = [r for source in args.sources for r in REQUESTS[source]]
+    for path in download_all(requests, args.output_dir):
+        print(path)
 
 
 if __name__ == "__main__":

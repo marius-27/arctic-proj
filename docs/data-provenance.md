@@ -1,0 +1,145 @@
+# Data source provenance
+
+Checked against the Copernicus Marine catalogue on **2026-12-24** with
+`copernicusmarine` 2.5.3. No data has been downloaded yet: this file
+records what the catalogue states about each source, and which sources the
+analysis uses.
+
+Re-run the check before downloading:
+
+```
+uv run python -m arctic_proj.catalog
+```
+
+It lists the SSS datasets and compares the registered sea ice datasets with
+the catalogue (exit code 1 on any mismatch). The 3D product is not part of
+that check. If anything here changes, this file is updated in a separate
+commit that states what changed.
+
+## Selection
+
+| Role | Status | Dataset(s) |
+|---|---|---|
+| Sea surface salinity (SSS) | Main | `cmems_obs-mob_glo_phy-sss_my_multi_P1M-m` |
+| SSS update | Secondary: overlap comparison first | `cmems_obs-mob_glo_phy-sss_nrt_multi_P1M-m` |
+| Sea ice concentration (SIC) | Main | SMMR/SSM/I/SSMIS record, northern hemisphere |
+| Sea ice concentration (SIC) | Sensitivity check | AMSR record, northern hemisphere |
+| 3D salinity | Optional (H4) | `cmems_mod_arc_phy_my_topaz4_P1M` |
+
+Time coverage below is the first and last time step listed by the catalogue.
+
+## 1. Sea surface salinity
+
+- **Product:** `MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013`, Multi Observation
+  Global Ocean Sea Surface Salinity and Sea Surface Density, Level 4
+- **DOI:** 10.48670/moi-00051
+
+| Dataset | Version | Part | Time coverage | Retirement |
+|---|---|---|---|---|
+| `cmems_obs-mob_glo_phy-sss_my_multi_P1M-m` | 202611 | default | 1993-01-01 .. 2025-05-01 | none |
+| `cmems_obs-mob_glo_phy-sss_nrt_multi_P1M-m` | 202611 | default | 2024-07-01 .. 2026-11-01 | none |
+
+Both datasets are monthly. The multi-year and near-real-time series overlap
+from 2024-07 to 2025-05.
+
+Variables:
+
+| Variable | CF standard name | Catalogue unit | Use |
+|---|---|---|---|
+| `sos` | `sea_surface_salinity` | `.001` | Main SSS variable |
+| `sos_error` | `sea_surface_salinity_error` | `0.001` | Stated uncertainty |
+| `sea_ice_fraction` | `sea_ice_area_fraction` | `percent` | Product's own ice field; candidate for ice-contamination masking, to be compared with SIC in `feature/sss-quality` |
+
+`dos` and `dos_error` (surface density) are in the same datasets and are
+not used.
+
+Not used:
+
+- the daily datasets (`..._P1D-m`);
+- the older near-real-time datasets without the `-m` suffix
+  (`cmems_obs-mob_glo_phy-sss_nrt_multi_P1M` and `..._P1D`, version
+  202607), which have a retirement date of 2027-01-12.
+
+## 2. Sea ice concentration
+
+- **Product:** `SEAICE_GLO_SEAICE_L4_REP_OBSERVATIONS_011_009`, Global
+  Ocean Sea Ice Concentration CDRs and ICDRs from PMW data (OSI SAF)
+- **DOI:** 10.48670/moi-00136
+
+Each family is a climate data record (CDR) continued by an interim climate
+data record (ICDR). All datasets are daily and are aggregated to monthly in
+this project. Only northern hemisphere datasets are used, part `default`.
+
+**Main: SMMR, SSM/I and SSMIS family (OSI-450-a1 + OSI-430-a)**
+
+| Dataset | Record | Version | Time coverage |
+|---|---|---|---|
+| `OSISAF-GLO-SEAICE_CONC_TIMESERIES-NH-LA-OBS` | CDR | 202003 | 1978-10-25 .. 2020-12-31 |
+| `OSISAF-GLO-SEAICE_CONC_CONT_TIMESERIES-NH-LA-OBS` | ICDR | 202003 | 2021-01-01 .. 2025-09-29 |
+
+**Sensitivity check: AMSR-E and AMSR2 family (OSI-458 + OSI-438)**
+
+| Dataset | Record | Version | Time coverage |
+|---|---|---|---|
+| `osisaf_obs-si_glo_phy_sic-north_my_amsr_cdr_P1D-m` | CDR | 202603 | 2002-06-01 .. 2020-12-31 |
+| `osisaf_obs-si_glo_phy_sic-north_my_amsr_icdr_P1D-m` | ICDR | 202603 | 2021-01-01 .. 2026-12-07 |
+
+None of these datasets has a retirement date.
+
+Variables, identical in all four datasets:
+
+| Variable | CF standard name | Catalogue unit | Use |
+|---|---|---|---|
+| `ice_conc` | `sea_ice_area_fraction` | `%` | Main SIC variable |
+| `total_standard_uncertainty` | `sea_ice_area_fraction standard_error` | `%` | Stated uncertainty |
+| `status_flag` | `sea_ice_area_fraction status_flag` | none | Per-pixel status, for quality masking |
+
+The datasets also contain `algorithm_standard_uncertainty`,
+`smearing_standard_uncertainty` and `raw_ice_conc_values`, which are not
+used.
+
+### Why this family is the main source
+
+- It covers the whole multi-year SSS series (1993-01 to 2025-05) with a
+  single family of sensors.
+- The AMSR family starts in 2002-06; using it as the main source would drop
+  the first nine and a half years of the SSS series.
+- The AMSR family is used only on the period both cover, to show whether a
+  result depends on the choice of SIC record.
+
+### Consequences
+
+- With the main sources, the common SSS and SIC period is 1993-01 to
+  2025-05, limited by the multi-year SSS series. The core analysis period
+  (2010–2024) is fully covered.
+- The CDR to ICDR change on 2021-01-01 falls inside the core period. The
+  continuity of the series across it has to be checked.
+- The main SIC record ends on 2025-09-29; the product description states
+  that OSI-450 and OSI-430 are frozen from April 2026. Extending the
+  analysis past 2025-09 would need the AMSR ICDR, so that is decided only
+  if the 2025–2026 update is carried out.
+
+## 3. 3D salinity (optional, H4)
+
+- **Product:** `ARCTIC_MULTIYEAR_PHY_002_003`, Arctic Ocean Physics
+  Reanalysis
+- **DOI:** 10.48670/moi-00007
+
+| Dataset | Version | Parts | Time coverage | Retirement |
+|---|---|---|---|---|
+| `cmems_mod_arc_phy_my_topaz4_P1M` | 202506 | default, originalGrid | 1991-01-01 .. 2026-08-01 | none |
+
+The dataset contains the salinity variable `so` (catalogue unit `1e-3`).
+Depth levels and vertical coverage are not checked yet; they are checked in
+`feature/fwc-optional` before any freshwater content is computed.
+
+## 4. External sources
+
+The WHOI Beaufort Gyre Observing System gridded freshwater content is not
+part of the Copernicus catalogue and is not checked here. It is recorded
+in `feature/validation-literature`.
+
+## Citation
+
+The final report cites each product by DOI, dataset ID, version, period
+used and access date.

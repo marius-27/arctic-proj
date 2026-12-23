@@ -10,6 +10,9 @@ wheels/
 # Virtual environments
 .venv/
 
+# Downloaded data (raw data is never versioned)
+/data/
+
 # Local project roadmap
 /roadmap/
 

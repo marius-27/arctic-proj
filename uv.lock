@@ -41,6 +41,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "copernicusmarine" },
+    { name = "tqdm" },
 ]
 
 [package.dev-dependencies]
@@ -50,7 +51,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "copernicusmarine", specifier = ">=2.5.3" }]
+requires-dist = [
+    { name = "copernicusmarine", specifier = ">=2.5.3" },
+    { name = "tqdm", specifier = ">=4.70.2" },
+]
 
 [package.metadata.requires-dev]
 dev = [

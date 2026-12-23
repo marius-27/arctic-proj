@@ -10,11 +10,16 @@ from pathlib import Path
 
 import pytest
 
+from arctic_proj.catalog import SEA_ICE_DATASETS, SIC_VARIABLES
 from arctic_proj.download import (
     BEAUFORT_BBOX,
+    SEA_ICE_AMSR,
+    SEA_ICE_END,
+    SEA_ICE_MAIN,
     SSS_MONTHLY,
     BoundingBox,
     SubsetRequest,
+    download_all,
     download_subset,
     subset_arguments,
 )
@@ -108,11 +113,12 @@ def test_subset_arguments() -> None:
         "maximum_longitude": -130.0,
         "minimum_latitude": 70.0,
         "maximum_latitude": 81.0,
-        "start_datetime": "2010-01-01",
-        "end_datetime": "2010-12-01",
+        "start_datetime": "2010-01-01T00:00:00",
+        "end_datetime": "2010-12-01T23:59:59",
         "output_directory": Path("out"),
         "output_filename": "file.nc",
         "file_format": "netcdf",
+        "netcdf_compression_level": 1,
         "overwrite": True,
     }
 
@@ -126,3 +132,47 @@ def test_download_writes_partial_file_then_renames(tmp_path) -> None:
     assert call["output_filename"].endswith(".partial.nc")
     assert path == tmp_path / "raw" / request().filename()
     assert [p.name for p in (tmp_path / "raw").iterdir()] == [path.name]
+
+
+# --- Sea ice ----------------------------------------------------------------
+
+
+def test_sea_ice_requests_use_registered_datasets_and_variables() -> None:
+    families = {d.dataset_id: d.family for d in SEA_ICE_DATASETS}
+    needed = tuple(v.short_name for v in SIC_VARIABLES)
+
+    for r in SEA_ICE_MAIN:
+        assert families[r.dataset_id] == "smmr-ssmi-ssmis"
+    for r in SEA_ICE_AMSR:
+        assert families[r.dataset_id] == "amsr"
+    for r in SEA_ICE_MAIN + SEA_ICE_AMSR:
+        assert r.variables == needed
+        assert r.bbox == BEAUFORT_BBOX
+
+
+@pytest.mark.parametrize("record", [SEA_ICE_MAIN, SEA_ICE_AMSR])
+def test_sea_ice_record_is_contiguous(record) -> None:
+    cdr, icdr = record
+
+    assert (icdr.start - cdr.end).days == 1
+    assert icdr.end == SEA_ICE_END
+
+
+def test_main_sea_ice_covers_multi_year_sss_period() -> None:
+    cdr, icdr = SEA_ICE_MAIN
+
+    assert cdr.start == SSS_MONTHLY.start
+    assert (icdr.end.year, icdr.end.month) == (
+        SSS_MONTHLY.end.year,
+        SSS_MONTHLY.end.month,
+    )
+
+
+def test_download_all_returns_paths_in_order(tmp_path) -> None:
+    fake = FakeSubset()
+    requests = [request(), request(variables=("sos", "sos_error"))]
+
+    paths = download_all(requests, tmp_path, subset=fake, progress=False)
+
+    assert paths == [tmp_path / r.filename() for r in requests]
+    assert len(fake.calls) == 2

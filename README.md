@@ -25,6 +25,15 @@ uv run copernicusmarine login
 uv run python -m arctic_proj.data.download sss sea-ice
 ```
 
+## Demonstration notebook
+
+[src/demo.ipynb](src/demo.ipynb) walks through the project and lets you change
+the settings of the tests. It needs no downloaded data.
+
+```
+uv run --group notebook jupyter lab src/demo.ipynb
+```
+
 ## Development
 
 Requires [uv](https://docs.astral.sh/uv/).

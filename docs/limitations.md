@@ -54,7 +54,7 @@ may hide it. Possible reasons for a negative sign:
   in light-ice years, the mean rises without any local change. Tested by
   splitting each September mean into the effect of the sampled area and the
   local change: the sampled area accounts for 91 % of the 1993–2021 slope,
-  but the 95 % interval of its part includes zero (−0.025 to +0.003), so by
+  but the 95 % interval of its part includes zero (−0.024 to +0.003), so by
   the protocol the slope cannot be called mostly sampling.
 - **Mixing (not tested).** Open water is more exposed to wind, which can mix saltier water
   up from below.

@@ -181,9 +181,35 @@ more precisely; if the region mask turns out to be sensitive to the
 
 ## 5. External sources
 
-The WHOI Beaufort Gyre Observing System gridded freshwater content is not
-part of the Copernicus catalogue and is not checked here. It is recorded
-in `feature/validation-literature`.
+Not part of the Copernicus catalogue. Checked 2026-12-25 with
+`uv run python -m arctic_proj.benchmarks`.
+
+**WHOI Beaufort Gyre Observing System, gridded freshwater content**
+
+- **Page:** https://www2.whoi.edu/site/beaufortgyre/data/freshwater-content-gridded-data/
+- **File:** NetCDF linked on that page, 157 627 bytes, without a version
+  number; its SHA-256 is recorded in `benchmarks.py`, and a changed file is
+  refused
+- **Period:** yearly, 2003 to 2023, from CTD, XCTD and UCTD profiles taken
+  between July and October
+- **Method:** optimal interpolation on a 50 km grid (Proshutinsky et al.
+  2009), relative to S = 34.8, where the sea floor is deeper than 300 m
+- **Area:** 409 cells of 2500 km², 1.02 million km²
+
+| Variable | Unit | Use |
+|---|---|---|
+| `fwc_total` | 1000 km³ | Yearly regional volume |
+| `fwc` | m | Checked against `fwc_total` |
+| `error` | m | Interpolation error per cell; not used |
+
+Points to note:
+
+- The page describes the region as 70–80°N, while Timmermans et al. (2025)
+  use 70–81°N, as this project does. Cell centres in the file reach 80.5°N.
+- The file has no uncertainty for the yearly totals, although the page says
+  it does.
+- Values differ slightly between releases: 2016 is 23 162 km³ in this file
+  and 22 900 ± 1 700 km³ in Timmermans et al. (2025).
 
 ## Citation
 

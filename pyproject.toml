@@ -3,8 +3,10 @@ name = "arctic-proj"
 version = "1.0.0"
 description = "Association study of sea ice retreat and sea surface salinity in the Beaufort Gyre, using Copernicus Marine data."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-    { name = "marius-27", email = "mmunteanu54321@gmail.com" }
+    { name = "Marius Munteanu" }
 ]
 requires-python = ">=3.12"
 dependencies = [

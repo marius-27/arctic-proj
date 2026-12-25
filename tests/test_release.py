@@ -62,7 +62,7 @@ def test_package_is_complete_and_repeatable(tmp_path) -> None:
     with zipfile.ZipFile(first) as archive:
         names = set(archive.namelist())
     assert first.name == f"{folder}.zip"
-    for name in ("uv.lock", "docs/report.md", f"docs/results/{SUMS}"):
+    for name in ("LICENSE", "uv.lock", "docs/report.md", f"docs/results/{SUMS}"):
         assert f"{folder}/{name}" in names
 
 

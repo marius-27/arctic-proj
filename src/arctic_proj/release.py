@@ -47,7 +47,7 @@ TABLES = (
 DOCS = Path("docs")
 SUMS = "SHA256SUMS"
 TEXT = {".csv", ".lock", ".md", ".toml", ""}
-EXTRA = ("README.md", "pyproject.toml", "uv.lock")
+EXTRA = ("LICENSE", "README.md", "pyproject.toml", "uv.lock")
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 """Fixed, so that the same files always give the same archive."""
 

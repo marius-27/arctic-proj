@@ -83,7 +83,8 @@ is seen. *This project*, mean share of the region with valid SSS, by month:
   −0.31 (daily maximum ≤ 15 %), neither significant. With the looser rule
   (mean ≤ 30 %) it is stronger, −0.70, and significant. So the more water
   near the ice is kept, the stronger the association. In the main
-  configuration it is also not significant once a linear trend is included.
+  configuration it is also not significant once a linear trend is included,
+  and in the core period 2010–2024 it is only −0.24 (15 years).
 - **SSS trend.** The September anomaly rises by 0.063 per year over
   2003–2023 (p = 0.025, not corrected for multiple tests) and shows no trend
   over 2003–2016. The longer period spans the arrival of SMOS and SMAP and

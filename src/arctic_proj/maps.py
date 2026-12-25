@@ -168,7 +168,8 @@ def salinity_figure(
     climatology: xr.Dataset, region: xr.DataArray, land: xr.DataArray
 ) -> Figure:
     """Mean SSS (top) and number of valid years (bottom), August to October."""
-    n_reference = 15
+    first, last = map(int, climatology.attrs["reference_period"].split("-"))
+    n_reference = last - first + 1
     with styled():
         fig = Figure(figsize=(9.6, 7.0))
         meshes = {}
@@ -196,7 +197,7 @@ def salinity_figure(
             bar = fig.colorbar(meshes[row], cax=cax, extend=extend)
             bar.set_label(label)
             if row == 1:
-                bar.set_ticks(range(0, n_reference + 1, 5))
+                bar.set_ticks(np.linspace(0, n_reference, 4).round().astype(int))
             bar.outline.set_visible(False)
         period = climatology.attrs["reference_period"].replace("-", "–")
         fig.text(

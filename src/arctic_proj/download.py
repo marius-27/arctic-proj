@@ -12,7 +12,8 @@ variables.
 
 Run ``uv run python -m arctic_proj.download sss sea-ice bathymetry`` to
 download the SSS subset, the main sea ice record and the bathymetry
-(``sea-ice-amsr`` adds the AMSR record used as a sensitivity check).
+(``sea-ice-amsr`` adds the AMSR record used as a sensitivity check, and
+``topaz`` the 3D salinity of the optional freshwater content extension).
 """
 
 from __future__ import annotations
@@ -192,6 +193,17 @@ BATHYMETRY = SubsetRequest(
 """Sea floor depth (m, positive down) of the GLORYS12 reanalysis, used for
 the 300 m mask of the Beaufort Gyre Region."""
 
+TOPAZ_SALINITY = SubsetRequest(
+    dataset_id="cmems_mod_arc_phy_my_topaz4_P1M",
+    version="202506",
+    variables=("so", "model_depth"),
+    bbox=BEAUFORT_BBOX,
+    start=date(2003, 1, 1),
+    end=date(2024, 12, 31),
+)
+"""Monthly TOPAZ salinity on all depth levels, with the model's sea floor
+depth, over the freshwater content period of the protocol (2003-2024)."""
+
 
 def subset_arguments(request: SubsetRequest, output_file: Path) -> dict[str, Any]:
     """Keyword arguments for ``copernicusmarine.subset`` for one request."""
@@ -273,6 +285,7 @@ REQUESTS = {
     "sea-ice": SEA_ICE_MAIN,
     "sea-ice-amsr": SEA_ICE_AMSR,
     "bathymetry": (BATHYMETRY,),
+    "topaz": (TOPAZ_SALINITY,),
 }
 
 

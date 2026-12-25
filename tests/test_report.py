@@ -9,13 +9,13 @@ import pytest
 
 DOCS = Path(__file__).parents[1] / "docs"
 REPORT = (DOCS / "report.md").read_text(encoding="utf-8")
-PERIODS = Path("data/processed/association_periods.csv")
+PERIODS = DOCS / "results" / "association_periods.csv"
 
 
 @pytest.mark.parametrize(
     "path",
-    [DOCS.parent / "README.md", *sorted(DOCS.glob("*.md"))],
-    ids=lambda p: p.name,
+    [DOCS.parent / "README.md", *sorted(DOCS.rglob("*.md"))],
+    ids=lambda p: p.relative_to(DOCS.parent).as_posix(),
 )
 def test_local_links_point_to_existing_files(path) -> None:
     text = path.read_text(encoding="utf-8")
@@ -38,7 +38,6 @@ def test_modules_named_in_the_report_exist() -> None:
     assert missing == []
 
 
-@pytest.mark.skipif(not PERIODS.exists(), reason="results not computed")
 def test_headline_correlations_match_the_results() -> None:
     table = pd.read_csv(PERIODS)
     rows = table[

@@ -1,6 +1,6 @@
 [project]
 name = "arctic-proj"
-version = "0.1.0"
+version = "1.0.0"
 description = "Association study of sea ice retreat and sea surface salinity in the Beaufort Gyre, using Copernicus Marine data."
 readme = "README.md"
 authors = [

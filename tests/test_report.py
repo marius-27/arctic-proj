@@ -32,7 +32,7 @@ def test_every_reference_in_the_limitations_is_cited_and_listed() -> None:
 
 def test_modules_named_in_the_report_exist() -> None:
     steps = REPORT.split("## 6.")[1].split("## References")[0]
-    names = re.findall(r"`([a-z_]+)`", steps)
+    names = re.findall(r"`([a-z_]+\.[a-z_]+)`", steps)
     assert len(names) == 17
     missing = [n for n in names if not importlib.util.find_spec(f"arctic_proj.{n}")]
     assert missing == []

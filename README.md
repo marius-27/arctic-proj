@@ -22,7 +22,7 @@ Marine account without exposing credentials and download the data, see
 
 ```
 uv run copernicusmarine login
-uv run python -m arctic_proj.download sss sea-ice
+uv run python -m arctic_proj.data.download sss sea-ice
 ```
 
 ## Development
@@ -35,3 +35,16 @@ uv run ruff check .
 uv run ruff format --check .
 uv run pytest
 ```
+
+## Layout
+
+| Folder in `src/arctic_proj/` | Contents |
+|---|---|
+| `data/` | Catalogue, download, common grid, checks of the source data |
+| `surface/` | Ice masking, coverage, regional series, anomalies |
+| `stats/` | Association tests and their sensitivity |
+| `freshwater/` | Freshwater content and its comparison with published values |
+| `plots/` | Maps, charts and the figures of the report |
+
+Tests follow the same folders in `tests/`. The order in which to run the
+modules is in the [report](docs/report.md#6-reproducing-the-results).

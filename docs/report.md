@@ -193,13 +193,16 @@ After setting up access as in [data-access.md](data-access.md):
 
 ```
 uv sync
-uv run python -m arctic_proj.download sss sea-ice sea-ice-amsr bathymetry topaz
+uv run python -m arctic_proj.data.download sss sea-ice sea-ice-amsr bathymetry topaz
 ```
 
 Then run these modules in order with `uv run python -m arctic_proj.<name>`:
-`grid`, `masking`, `coverage`, `seasonal`, `climatology`, `anomalies`,
-`association`, `regression`, `bootstrap`, `periods`, `sic_sensitivity`, `sampling`,
-`topaz`, `fwc`, `benchmarks`, `comparison`, `figures`.
+`data.grid`, `surface.masking`, `surface.coverage`, `surface.seasonal`,
+`surface.climatology`, `surface.anomalies`, `stats.association`,
+`stats.regression`, `stats.bootstrap`, `stats.periods`,
+`stats.sic_sensitivity`, `stats.sampling`, `freshwater.topaz`,
+`freshwater.fwc`, `freshwater.benchmarks`, `freshwater.comparison`,
+`plots.figures`.
 
 ## References
 

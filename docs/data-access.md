@@ -4,7 +4,7 @@ Downloading Copernicus Marine data needs a free account. This page sets it
 up so that credentials never enter the repository, the shell history or
 the code.
 
-Reading the catalogue (`python -m arctic_proj.catalog`) and running the
+Reading the catalogue (`python -m arctic_proj.data.catalog`) and running the
 tests need no account. CI never downloads data and has no credentials.
 
 ## 1. Create an account
@@ -49,7 +49,7 @@ committed `.env` or script.
 ## 3. Download the data
 
 ```
-uv run python -m arctic_proj.download sss sea-ice
+uv run python -m arctic_proj.data.download sss sea-ice
 ```
 
 | Source | Contents | On disk |

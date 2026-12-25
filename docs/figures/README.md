@@ -1,6 +1,6 @@
 # Figures
 
-Written by `uv run python -m arctic_proj.figures` as PNG (300 dpi) and PDF.
+Written by `uv run python -m arctic_proj.plots.figures` as PNG (300 dpi) and PDF.
 Do not edit them by hand: change the code and export again. They show
 aggregated results only. "Main configuration" means monthly mean sea ice
 concentration ≤ 15 % and valid salinity over at least 10 % of the region.

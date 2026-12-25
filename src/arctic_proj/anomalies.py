@@ -6,7 +6,7 @@ Following the protocol (section 7):
     SIC'(t, m) = SIC(t, m) - climatology of month m
 
 Climatologies come from climatology.monthly_climatology (reference period
-2010-2024, at least 5 valid years). A month gets an anomaly only if its own
+2010-2021, at least 5 valid years). A month gets an anomaly only if its own
 value is valid (for SSS: coverage threshold met) and its calendar month has
 a usable climatology. Years outside the reference period get anomalies too,
 always relative to the reference climatology.

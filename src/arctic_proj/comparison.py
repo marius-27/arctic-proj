@@ -6,7 +6,8 @@ Rules fixed in the protocol (section 8) before this was run:
   hydrographic profiles; the annual mean is a sensitivity check;
 - TOPAZ minus WHOI over the common years: mean difference, RMSD, Pearson
   correlation with and without the linear trend of each series;
-- linear trends of both over 2003-2016 and 2003-2023;
+- linear trends of both over 2003-2016 and 2003-2023; the SSS record ends
+  in 2021, so its second period is 2003-2021;
 - the September SSS anomaly trend over the same periods is compared with
   the FWC trends by sign only: SSS and FWC are different quantities.
 
@@ -99,8 +100,12 @@ def trend_table(series: dict[str, tuple[str, pd.Series]]) -> pd.DataFrame:
     """Trends of named (unit, series) pairs over the protocol periods."""
     return pd.DataFrame(
         [
-            {"series": name, "unit": f"{unit} per year", **linear_trend(s, *period)}
-            for period in TREND_PERIODS
+            {
+                "series": name,
+                "unit": f"{unit} per year",
+                **linear_trend(s, first, min(last, int(s.dropna().index.max()))),
+            }
+            for first, last in TREND_PERIODS
             for name, (unit, s) in series.items()
         ]
     )

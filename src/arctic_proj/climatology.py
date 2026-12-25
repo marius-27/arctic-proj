@@ -38,7 +38,7 @@ from arctic_proj.seasonal import (
     regional_sss,
 )
 
-REFERENCE_PERIOD = (2010, 2024)
+REFERENCE_PERIOD = (2010, 2021)
 MIN_YEARS = 5
 
 

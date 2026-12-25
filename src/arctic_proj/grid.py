@@ -30,6 +30,12 @@ import pandas as pd
 import xarray as xr
 from tqdm.auto import tqdm
 
+from arctic_proj.continuity import (
+    SSS_END,
+    find_breaks,
+    usable_record,
+    yearly_changes,
+)
 from arctic_proj.domain import BEAUFORT_GYRE, Region, box_mask, wrap_longitude
 from arctic_proj.download import (
     BATHYMETRY,
@@ -354,7 +360,9 @@ def main(
         bar.update()
 
         sss = build_sss(raw_dir / SSS_MONTHLY.filename())
-        _write(sss, out_dir / "sss_monthly_common.nc")
+        changes = yearly_changes(sss["sos"], region)
+        changes.to_csv(out_dir / "sss_continuity.csv")
+        _write(usable_record(sss, region), out_dir / "sss_monthly_common.nc")
         bar.update()
 
         sic = build_sea_ice([raw_dir / r.filename() for r in SEA_ICE_MAIN])
@@ -365,6 +373,8 @@ def main(
     print(f"Common grid: {grid_summary(COMMON_GRID)}")
     mask = region["region_mask"]
     print(f"Region cells: {int(mask.sum())} of {mask.size}")
+    breaks = [f"{b:%Y-%m}" for b in find_breaks(changes["change"])]
+    print(f"SSS used until {SSS_END}; breaks in the full record: {breaks or 'none'}")
     print(f"Files written to {out_dir}")
 
 

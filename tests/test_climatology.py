@@ -23,30 +23,30 @@ def series(rows, valid=None) -> pd.DataFrame:
 
 
 def test_reference_period_and_minimum_years_match_protocol() -> None:
-    assert REFERENCE_PERIOD == (2010, 2024)
+    assert REFERENCE_PERIOD == (2010, 2021)
     assert MIN_YEARS == 5
 
 
 def test_in_reference_is_inclusive() -> None:
-    times = pd.to_datetime(["2009-12-01", "2010-01-01", "2024-12-01", "2025-01-01"])
+    times = pd.to_datetime(["2009-12-01", "2010-01-01", "2021-12-01", "2022-01-01"])
 
     assert in_reference(times).tolist() == [False, True, True, False]
     with pytest.raises(ValueError):
-        in_reference(times, (2024, 2010))
+        in_reference(times, (2021, 2010))
 
 
 def test_climatology_uses_only_reference_years() -> None:
     df = series(
         [("2009-09-01", 100.0)]
-        + [(f"{y}-09-01", float(y - 2010)) for y in range(2010, 2025)]
-        + [("2025-09-01", 100.0)]
+        + [(f"{y}-09-01", float(y - 2010)) for y in range(2010, 2022)]
+        + [("2022-09-01", 100.0)]
     )
 
     clim = monthly_climatology(df, "x").set_index("month")
 
-    assert clim.loc[9, "mean"] == pytest.approx(7.0)  # mean of 0..14
-    assert clim.loc[9, "n_years"] == 15
-    assert clim.loc[9, "std"] == pytest.approx(np.std(np.arange(15), ddof=1))
+    assert clim.loc[9, "mean"] == pytest.approx(5.5)  # mean of 0..11
+    assert clim.loc[9, "n_years"] == 12
+    assert clim.loc[9, "std"] == pytest.approx(np.std(np.arange(12), ddof=1))
 
 
 def test_invalid_months_are_left_out() -> None:
@@ -100,7 +100,7 @@ def test_gridded_climatology_counts_years_per_cell() -> None:
     assert clim.sizes["month"] == 12
     assert clim.sel(month=1)["n_years"].values.tolist() == [[0, 0]]
     assert clim["mean"].attrs["units"] == ".001"
-    assert clim.attrs["reference_period"] == "2010-2024"
+    assert clim.attrs["reference_period"] == "2010-2021"
 
 
 def test_gridded_climatology_ignores_years_outside_period() -> None:

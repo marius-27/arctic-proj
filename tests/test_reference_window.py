@@ -45,7 +45,7 @@ def full_record(seed: int = 0) -> pd.DataFrame:
 
 def test_first_and_last_reference_years_are_included() -> None:
     clim = monthly_climatology(
-        september({2009: 100.0, 2010: 1.0, 2024: 3.0, 2025: 100.0}), "x", min_years=1
+        september({2009: 100.0, 2010: 1.0, 2021: 3.0, 2022: 100.0}), "x", min_years=1
     )
 
     sep = clim.set_index("month").loc[9]
@@ -53,13 +53,13 @@ def test_first_and_last_reference_years_are_included() -> None:
     assert sep["n_years"] == 2
 
 
-def test_reference_window_spans_fifteen_years() -> None:
+def test_reference_window_spans_twelve_years() -> None:
     start, end = REFERENCE_PERIOD
     df = september({y: 1.0 for y in range(1993, 2026)})
 
     clim = monthly_climatology(df, "x").set_index("month")
 
-    assert clim.loc[9, "n_years"] == end - start + 1 == 15
+    assert clim.loc[9, "n_years"] == end - start + 1 == 12
 
 
 def test_usable_from_exactly_min_years() -> None:
@@ -121,7 +121,7 @@ def test_another_window_can_be_passed_explicitly() -> None:
 def test_gridded_climatology_uses_the_same_window() -> None:
     years = range(2008, 2027)
     times = pd.to_datetime([f"{y}-09-01" for y in years])
-    values = np.array([100.0 if not 2010 <= y <= 2024 else float(y) for y in years])
+    values = np.array([100.0 if not 2010 <= y <= 2021 else float(y) for y in years])
     field = xr.DataArray(
         values[:, None, None],
         dims=("time", "latitude", "longitude"),
@@ -130,8 +130,8 @@ def test_gridded_climatology_uses_the_same_window() -> None:
 
     sep = gridded_climatology(field).sel(month=9)
 
-    assert sep["mean"].item() == pytest.approx(2017.0)
-    assert sep["n_years"].item() == 15
+    assert sep["mean"].item() == pytest.approx(2015.5)
+    assert sep["n_years"].item() == 12
 
 
 # --- Real files ----------------------------------------------------------------------
@@ -151,7 +151,7 @@ def test_real_anomalies_average_to_zero_over_the_window() -> None:
 
     assert len(means) > 0
     np.testing.assert_allclose(means, 0.0, atol=1e-4)
-    assert m["clim_years"].max() <= 15
+    assert m["clim_years"].max() <= 12
 
 
 @pytest.mark.skipif(
@@ -159,7 +159,7 @@ def test_real_anomalies_average_to_zero_over_the_window() -> None:
 )
 def test_real_gridded_climatology_records_its_window() -> None:
     with xr.open_dataset(REAL[1]) as g:
-        assert g.attrs["reference_period"] == "2010-2024"
+        assert g.attrs["reference_period"] == "2010-2021"
         assert int(g.attrs["min_years"]) == MIN_YEARS
-        assert int(g["sss_n_years"].max()) <= 15
-        assert int(g["sic_n_years"].max()) <= 15
+        assert int(g["sss_n_years"].max()) <= 12
+        assert int(g["sic_n_years"].max()) <= 12

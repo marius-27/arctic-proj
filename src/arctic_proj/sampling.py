@@ -11,7 +11,7 @@ is split in two parts:
 - ``local``: the mean difference from that field over the same cells.
 
 ``observed`` = ``sampling`` + ``local`` in every year, so the slopes on sea
-ice add up in the same way. The fixed field is the 2010-2024 mean of
+ice add up in the same way. The fixed field is the 2010-2021 mean of
 ice-free Septembers in each cell, with at least 5 years. Cells without it
 are left out of all three series; ``field_share`` is the sampled area kept.
 

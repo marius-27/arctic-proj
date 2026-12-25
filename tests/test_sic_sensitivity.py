@@ -44,7 +44,7 @@ def record(start: str, end: str, value=10.0, empty=()) -> xr.Dataset:
 
 
 def test_rules_match_the_protocol() -> None:
-    assert COMMON_PERIOD == ("2002-06-01", "2024-12-31")
+    assert COMMON_PERIOD == ("2002-06-01", "2021-10-31")
     assert MIN_MATCHED_DAYS == 20
 
 

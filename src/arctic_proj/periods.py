@@ -1,12 +1,12 @@
 """The association tests by period, so observing systems are not mixed.
 
-The protocol (section 5) sets 2010-2024 as the core period of the surface
+The protocol (section 5) sets 2010-2021 as the core period of the surface
 analysis and asks for results labelled by period: the SSS product starts
 in 1993, before satellites measured salinity. The tests in
 ``arctic_proj.association`` use every valid year from 1993. Here the same
 six tests, with the same rules, are run on each period separately.
 
-Anomalies are not recomputed: they always refer to the 2010-2024
+Anomalies are not recomputed: they always refer to the 2010-2021
 climatology. Holm's correction covers the six tests within a period, not
 the three periods, which are labels of one analysis and not new hypotheses.
 
@@ -24,8 +24,8 @@ from arctic_proj.grid import DEFAULT_PROCESSED_DIR
 from arctic_proj.sic_sensitivity import association_results
 
 PERIODS = {
-    "all": (1993, 2024),
-    "core": (2010, 2024),
+    "all": (1993, 2021),
+    "core": (2010, 2021),
     "before_core": (1993, 2009),
 }
 

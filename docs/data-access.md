@@ -57,6 +57,7 @@ uv run python -m arctic_proj.download sss sea-ice
 | `sss` | Monthly SSS, 1993-01 to 2025-05 | about 130 MB |
 | `sea-ice` | Daily main SIC record, 1993-01-01 to 2025-05-31 | about 1.3 GB |
 | `sea-ice-amsr` | Daily AMSR SIC record (sensitivity check), 2002-06-01 to 2025-05-31 | about 0.8 GB (estimate) |
+| `topaz` | Monthly 3D salinity of the TOPAZ reanalysis (optional freshwater content), 2003-01 to 2024-12 | about 470 MB |
 
 Files go to `data/raw/`, which Git ignores. A file that already exists is
 not downloaded again; an interrupted download is simply restarted. Which

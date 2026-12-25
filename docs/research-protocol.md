@@ -136,6 +136,8 @@ These are set and committed before any association result is interpreted.
 | Multiple comparisons | Holm–Bonferroni over the six tests, α = 0.05 (fixed 2026-12-24) | Applied per method (Pearson, Spearman) to the effective-N p-values |
 | Main configuration | Ice rule monthly mean SIC ≤ 15 %, coverage ≥ 10 % (fixed 2026-12-24) | The other ice rules and coverage thresholds are sensitivity analyses (H3), reported alongside but not used to choose a result |
 | S<sub>ref</sub> for FWC | 34.8 | Fixed, following the reference literature |
+| FWC integration depth | First depth where S(z) reaches S<sub>ref</sub>; otherwise the deepest valid level (fixed 2026-12-25) | Set after checking profile completeness, before any FWC is computed. S is linear between model levels. In 5–9 % of the area the profile ends before reaching S<sub>ref</sub>; leaving those columns out would omit real freshwater, so their contribution is included and also reported separately |
+| FWC regional volume | Column FWC on the TOPAZ grid, averaged conservatively onto the common grid, summed over the region mask as FWC × cell area × valid fraction (fixed 2026-12-25) | Same region as the SSS and SIC analyses; no extrapolation to cells without profiles; covered area reported. Computed for every month of 2003–2024; the seasonal window for comparison with published values is fixed before that comparison |
 
 ## 9. Published benchmarks
 

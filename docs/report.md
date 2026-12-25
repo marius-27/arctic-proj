@@ -1,8 +1,8 @@
 # Sea ice and surface salinity in the Beaufort Gyre: report
 
 All numbers come from this repository's code and follow the
-[research protocol](research-protocol.md). Tables are written to
-`data/processed/` and figures to [figures](figures/README.md).
+[research protocol](research-protocol.md). The result tables are in
+[results](results/README.md) and the figures in [figures](figures/README.md).
 
 ## Summary
 
@@ -203,6 +203,10 @@ Then run these modules in order with `uv run python -m arctic_proj.<name>`:
 `stats.sic_sensitivity`, `stats.sampling`, `freshwater.topaz`,
 `freshwater.fwc`, `freshwater.benchmarks`, `freshwater.comparison`,
 `plots.figures`.
+
+Finally, `uv run python -m arctic_proj.release publish` copies the tables to
+`docs/results/`. The association tests can also be repeated without any
+download, from the published anomalies: the test suite does this.
 
 ## References
 

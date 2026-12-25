@@ -29,3 +29,13 @@ jobs:
 
       - name: Run tests
         run: uv run pytest
+
+      - name: Package figures and results
+        run: uv run python -m arctic_proj.release package
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: arctic-proj-results
+          path: dist/arctic-proj-results-*.zip
+          if-no-files-found: error

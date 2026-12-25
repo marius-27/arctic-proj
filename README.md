@@ -4,10 +4,12 @@ Reproducible study of the association between sea ice retreat, sea surface
 salinity (SSS) and freshwater dynamics in the Beaufort Gyre, based on
 Copernicus Marine data.
 
-Status: work in progress. No results have been computed yet.
+Status: work in progress. Results are preliminary until the final report.
 
 The research question, hypotheses, data sources and interpretation rules
 are fixed in advance in the [research protocol](docs/research-protocol.md).
+What satellite salinity can and cannot show in this region is explained in
+[sss-limitations.md](docs/sss-limitations.md).
 
 ## Data
 

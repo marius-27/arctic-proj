@@ -21,6 +21,8 @@ All numbers come from this repository's code and follow the
   course.
 
 A non-robust result is not proof of no association: the series are short.
+Nor is an association proof that ice loss changes salinity: rivers, wind,
+circulation and sampling are discussed in [limitations.md](limitations.md).
 
 ## 1. Question and hypotheses
 

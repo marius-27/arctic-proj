@@ -5,7 +5,8 @@ salinity (SSS) and freshwater dynamics in the Beaufort Gyre, based on
 Copernicus Marine data.
 
 Results, methods and the verdict on each hypothesis are in the
-[report](docs/report.md).
+[report](docs/report.md). What they cannot show, and other possible causes, is in
+[limitations.md](docs/limitations.md).
 
 The research question, hypotheses, data sources and interpretation rules
 are fixed in advance in the [research protocol](docs/research-protocol.md).

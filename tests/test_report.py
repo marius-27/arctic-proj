@@ -1,4 +1,4 @@
-"""The report: working links, runnable commands and numbers from the tables."""
+"""The documents: working links, runnable commands, numbers from the tables."""
 
 import importlib.util
 import re
@@ -12,10 +12,22 @@ REPORT = (DOCS / "report.md").read_text(encoding="utf-8")
 PERIODS = Path("data/processed/association_periods.csv")
 
 
-def test_local_links_point_to_existing_files() -> None:
-    links = re.findall(r"\]\((?!https?:)([^)#]+)", REPORT)
-    assert links
-    assert [link for link in links if not (DOCS / link).exists()] == []
+@pytest.mark.parametrize(
+    "path",
+    [DOCS.parent / "README.md", *sorted(DOCS.glob("*.md"))],
+    ids=lambda p: p.name,
+)
+def test_local_links_point_to_existing_files(path) -> None:
+    text = path.read_text(encoding="utf-8")
+    links = re.findall(r"\]\((?!https?:)([^)#]+)", text)
+    assert [link for link in links if not (path.parent / link).exists()] == []
+
+
+def test_every_reference_in_the_limitations_is_cited_and_listed() -> None:
+    text = (DOCS / "limitations.md").read_text(encoding="utf-8")
+    body, references = text.split("## References")
+    cited = set(re.findall(r"\[(\d)\]", body))
+    assert cited == set(re.findall(r"^(\d)\. ", references, flags=re.M))
 
 
 def test_modules_named_in_the_report_exist() -> None:

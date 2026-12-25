@@ -14,6 +14,7 @@ from arctic_proj.comparison import (
     benchmark_value,
     linear_trend,
     september_sss,
+    trend_table,
     yearly_mean,
 )
 
@@ -67,6 +68,17 @@ def test_trend_recovers_the_slope_and_respects_the_period() -> None:
     out = linear_trend(yearly(values), 2003, 2016)
     assert out["slope_per_year"] == pytest.approx(300.0)
     assert out["n"] == 14
+
+
+def test_trend_period_ends_with_a_shorter_series() -> None:
+    table = trend_table(
+        {
+            "long": ("km3", yearly(YEARS * 1.0)),
+            "short": ("psu", yearly(YEARS * 1.0).loc[:2021]),
+        }
+    )
+    last = table.groupby("series")["last_year"].apply(list).to_dict()
+    assert last == {"long": [2016, 2023], "short": [2016, 2021]}
 
 
 def test_autocorrelated_residuals_widen_the_trend_error() -> None:

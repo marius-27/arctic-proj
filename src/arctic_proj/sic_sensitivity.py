@@ -3,7 +3,7 @@
 The main record (SMMR/SSM/I/SSMIS) and the AMSR record go through the same
 steps on the same sample, as fixed in the protocol (section 8):
 
-- common period June 2002 to December 2024;
+- common period June 2002 to October 2021, the end of the SSS record;
 - only days on which both records cover more than half of the region: the
   AMSR record has empty days, above all between AMSR-E and AMSR2 (October
   2011 to July 2012);
@@ -31,6 +31,7 @@ import xarray as xr
 from arctic_proj.anomalies import build_anomalies
 from arctic_proj.association import correlation_table
 from arctic_proj.bootstrap import bootstrap_table, combine, holm_p_values
+from arctic_proj.continuity import SSS_END
 from arctic_proj.download import DEFAULT_RAW_DIR, SEA_ICE_AMSR
 from arctic_proj.grid import (
     DEFAULT_PROCESSED_DIR,
@@ -42,7 +43,7 @@ from arctic_proj.masking import build_ice_masks
 from arctic_proj.regression import regression_table
 from arctic_proj.seasonal import monthly_from_daily, regional_sic_daily, regional_sss
 
-COMMON_PERIOD = ("2002-06-01", "2024-12-31")
+COMMON_PERIOD = ("2002-06-01", SSS_END)
 MIN_MATCHED_DAYS = 20
 RECORDS = ("ssmis", "amsr")
 

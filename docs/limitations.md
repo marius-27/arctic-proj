@@ -12,10 +12,14 @@ evidence that sea ice loss *causes* a change in surface salinity (SSS).
 
 ## 1. Limitations of the analysis
 
-- **Few years.** The core period has 15 September values. With 15
-  independent years, a correlation must reach about ±0.51 for p < 0.05, and
-  about ±0.65 when the strictest of the six tests (Holm) applies. Weaker real
+- **Few years.** The core period has 12 September values. With 12
+  independent years, a correlation must reach about ±0.58 for p < 0.05, and
+  about ±0.72 when the strictest of the six tests (Holm) applies. Weaker real
   associations would be missed, so "not robust" does not mean "absent".
+- **A break in the salinity product.** The product shifts to another level at
+  the end of 2021, so later salinity is not used (see
+  [sss-limitations.md](sss-limitations.md), section 1). This was found after
+  the first results. Smaller breaks could still be present.
 - **Late summer only.** Usable SSS exists for August to October. Nothing is
   shown about winter or most of the melt season.
 - **One regional mean.** Local changes of opposite sign can cancel. Separate
@@ -23,7 +27,7 @@ evidence that sea ice loss *causes* a change in surface salinity (SSS).
 - **A changing sample.** SSS is averaged over ice-free water only, and that
   area differs every year. Sea ice concentration (SIC) is averaged over the
   whole region. The two do not describe the same water.
-- **Shared trends.** Both series changed over 1993–2024. A linear trend term
+- **Shared trends.** Both series changed over 1993–2021. A linear trend term
   removes only the linear part of any shared change.
 - **Order of the analysis.** The split by period was added after the
   all-years results were known (see the [report](report.md), section 2).
@@ -38,19 +42,23 @@ evidence that sea ice loss *causes* a change in surface salinity (SSS).
 
 Melting ice adds nearly fresh water. If local melt dominated, years with less
 ice should have *fresher* surface water, a **positive** correlation between
-SIC and SSS. The correlation found is **negative** (−0.58 for 1993–2024,
-−0.24 and not robust for 2010–2024).
+SIC and SSS. The correlation found is **negative** (−0.54 for 1993–2021,
+−0.10 for 2010–2021), but not robust in either period.
 
 Simple dilution by melt therefore does not explain it. This does not show
 that melt is unimportant: another process may outweigh it, or the sampling
-may hide it. Possible reasons for a negative sign, none of them tested:
+may hide it. Possible reasons for a negative sign:
 
 - **Sampling.** Ice-free water is freshest in the south-east of the region
   and saltiest in the west. If the ice-free area extends into saltier water
-  in light-ice years, the mean rises without any local change.
-- **Mixing.** Open water is more exposed to wind, which can mix saltier water
+  in light-ice years, the mean rises without any local change. Tested by
+  splitting each September mean into the effect of the sampled area and the
+  local change: the sampled area accounts for 91 % of the 1993–2021 slope,
+  but the 95 % interval of its part includes zero (−0.025 to +0.003), so by
+  the protocol the slope cannot be called mostly sampling.
+- **Mixing (not tested).** Open water is more exposed to wind, which can mix saltier water
   up from below.
-- **Data near the ice.** The association weakens as water near the ice is
+- **Data near the ice (not tested separately).** The association weakens as water near the ice is
   removed, and salinity is least reliable there.
 
 ## 3. Alternative drivers
@@ -77,8 +85,8 @@ other.
 ## 5. What could separate the drivers
 
 - **Sampling:** repeat the September test on a fixed area that is ice-free in
-  every year used, or apply each year's ice mask to one unchanging salinity
-  field. An association in the second case would come from sampling alone.
+  every year used. The split in section 2 is approximate, because the fixed
+  salinity field comes from recent years only.
 - **Rivers and advection:** water samples with oxygen isotopes and barium,
   which distinguish melt from river water and its origin [3].
 - **Wind:** wind stress curl and ice drift as further predictors, with rules

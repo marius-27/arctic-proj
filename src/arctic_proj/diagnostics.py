@@ -54,6 +54,8 @@ RULE_LABELS = {
     "max15": "Daily maximum ≤ 15 %",
 }
 """Ice rules from the loosest to the strictest."""
+SLOPE_LIMITS = (-0.1, 0.15)
+"""Slope axis; intervals that leave it are marked with their end value."""
 
 
 def draw_intervals(ax: Axes, rows: pd.DataFrame, y: np.ndarray, color: str) -> None:
@@ -70,6 +72,24 @@ def draw_intervals(ax: Axes, rows: pd.DataFrame, y: np.ndarray, color: str) -> N
             row.estimate, position, marker="o", ms=7, mew=1.6, mec=color,
             mfc=color if row.robust else "white", zorder=5,
         )  # fmt: skip
+
+
+def mark_cut_intervals(ax: Axes, rows: pd.DataFrame, y: np.ndarray) -> None:
+    """State the end of every wide interval that leaves the slope axis."""
+    low, high = SLOPE_LIMITS
+    ax.set_xlim(low, high)
+    for row, position in zip(rows.itertuples(), y, strict=True):
+        for end, edge, sign, side in (
+            (row.ci_bonf_low, low, -1, "left"),
+            (row.ci_bonf_high, high, 1, "right"),
+        ):
+            if sign * end > sign * edge:
+                arrow = "←" if sign < 0 else "→"
+                ax.annotate(
+                    f"{arrow} to {end:.2f}".replace("-", "−"), (edge, position),
+                    xytext=(0, -5), textcoords="offset points", ha=side, va="top",
+                    fontsize=7, color=INK_SECONDARY,
+                )  # fmt: skip
 
 
 def style_interval_axis(ax: Axes, y: np.ndarray, labels: list[str], xlabel: str):
@@ -138,6 +158,8 @@ def lag_figure(boot: pd.DataFrame) -> Figure:
         style_interval_axis(
             right, y, [""] * len(y), "SSS change per percentage point of sea ice"
         )
+        for rows, offset in ((simple, -0.16), (trend, 0.16)):
+            mark_cut_intervals(right, rows, y + offset)
         right.set_title("Slope")
         right.set_xticks([-0.05, 0, 0.05, 0.1])
         titles(
@@ -210,8 +232,9 @@ def coverage_figure(coverage: pd.DataFrame) -> Figure:
             ax.set_axisbelow(True)
             ax.set_ylim(0, 100)
             ax.set_yticks([0, 50, 100])
-            ax.set_xlim(1992.3, 2024.7)
-            ax.set_xticks(range(1995, 2025, 5))
+            last = int(rows["time"].dt.year.max())
+            ax.set_xlim(1992.3, last + 0.7)
+            ax.set_xticks(range(1995, last + 1, 5))
             ax.set_ylabel("% of region")
             ax.set_title(f"{name}: {int(enough.sum())} of {len(data)} years used")
         titles(

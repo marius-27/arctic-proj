@@ -13,7 +13,7 @@ bathymetry.
 
 ## map_sss_climatology
 
-Top: mean surface salinity in ice-free water, 2010–2024, for the three
+Top: mean surface salinity in ice-free water, 2010–2021, for the three
 months with a usable regional climatology. Bottom: number of valid years in
 each cell. Salinity is drawn only where at least five years are valid; grey
 areas are not estimated. Colours below 22 share the lightest step.
@@ -25,15 +25,15 @@ Left: Pearson correlation. Right: regression slope of salinity on sea ice,
 without and with a linear trend. Thick bars are 95 % moving-block bootstrap
 intervals, thin bars the intervals widened for six tests. A filled marker
 means robust: Holm-adjusted p below 0.05 and the wide interval excluding
-zero. Spearman correlations are not drawn: for September at lag 0 the value
-is the same (−0.58), but its wide interval includes zero, so it is not
-robust.
+zero. No test is robust. An interval that leaves the slope axis is marked
+with its end value. Spearman correlations are not drawn; for September at
+lag 0 the value is −0.53, also not robust. Years 1993–2021.
 
 ## diagnostic_sensitivity
 
 The September, lag 0 correlation for every ice rule and minimum coverage,
 with the same markers and intervals. The stricter the ice rule, the less
-water near the ice is kept.
+water near the ice is kept. Years 1993–2021.
 
 ## diagnostic_coverage
 

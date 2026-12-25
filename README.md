@@ -57,3 +57,9 @@ uv run pytest
 
 Tests follow the same folders in `tests/`. The order in which to run the
 modules is in the [report](docs/report.md#6-reproducing-the-results).
+
+## License
+
+The code is under the [MIT License](LICENSE). It does not cover the source
+data: Copernicus Marine and WHOI data keep their own terms. Sources and
+versions are in [data-provenance.md](docs/data-provenance.md).

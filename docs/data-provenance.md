@@ -8,7 +8,7 @@ analysis uses.
 Re-run the check before downloading:
 
 ```
-uv run python -m arctic_proj.catalog
+uv run python -m arctic_proj.data.catalog
 ```
 
 It lists the SSS datasets and compares the registered sea ice datasets with
@@ -135,7 +135,7 @@ The part `default` is used: a regular 0.125° grid, bilinearly regridded by
 the producer from the 12.5 km model grid.
 
 Checked 2026-12-25 on the Beaufort box, 2003-01 to 2024-12 (264 months),
-with `uv run python -m arctic_proj.topaz`, over the 23 181 columns deeper
+with `uv run python -m arctic_proj.freshwater.topaz`, over the 23 181 columns deeper
 than 300 m in the model's own bathymetry (`model_depth`):
 
 - 40 fixed depth levels, 0 to 4000 m;
@@ -182,7 +182,7 @@ more precisely; if the region mask turns out to be sensitive to the
 ## 5. External sources
 
 Not part of the Copernicus catalogue. Checked 2026-12-25 with
-`uv run python -m arctic_proj.benchmarks`.
+`uv run python -m arctic_proj.freshwater.benchmarks`.
 
 **WHOI Beaufort Gyre Observing System, gridded freshwater content**
 

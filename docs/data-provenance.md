@@ -131,8 +131,25 @@ used.
 | `cmems_mod_arc_phy_my_topaz4_P1M` | 202506 | default, originalGrid | 1991-01-01 .. 2026-08-01 | none |
 
 The dataset contains the salinity variable `so` (catalogue unit `1e-3`).
-Depth levels and vertical coverage are not checked yet; they are checked in
-`feature/fwc-optional` before any freshwater content is computed.
+The part `default` is used: a regular 0.125° grid, bilinearly regridded by
+the producer from the 12.5 km model grid.
+
+Checked 2026-12-25 on the Beaufort box, 2003-01 to 2024-12 (264 months),
+with `uv run python -m arctic_proj.topaz`, over the 23 181 columns deeper
+than 300 m in the model's own bathymetry (`model_depth`):
+
+- 40 fixed depth levels, 0 to 4000 m;
+- every column has a profile every month, without missing levels between
+  the surface and its deepest valid level;
+- salinity reaches 34.8 over 90.9 % to 95.1 % of the area, depending on
+  the month; the other columns end before reaching it;
+- it drops below 34.8 again further down over at most 0.13 % of the area;
+- the yearly mean depth of the 34.8 level lies between 496 m and 579 m.
+
+The vertical coverage therefore allows a freshwater content relative to
+34.8, once a rule for columns that never reach it is fixed in the protocol.
+These are model fields, not observations; the depth of the 34.8 level has
+not been compared with measurements here.
 
 ## 4. Bathymetry
 
